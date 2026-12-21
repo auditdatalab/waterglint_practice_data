@@ -10,7 +10,7 @@ documentation. No real company, person or employer data is used.
 Usage:  python generate.py OUTPUT_FOLDER
 The random seed is fixed, so every run produces identical files.
 """
-import sys, os, csv, random, datetime as dt
+import sys, os, re, csv, random, datetime as dt
 from collections import defaultdict
 
 SEED = 20250101
@@ -974,7 +974,7 @@ for _ in range(N_CREDIT_NOISE):
 
 # ================================================================ journals (SA), batch postings, depreciation
 GL_PAIRS = [("480000", "196000", "Accrual"), ("470000", "196000", "Accrual repairs"), ("410000", "196000", "Accrual services"),
-            ("440000", "196000", "Accrual audit fees"), ("450000", "410000", "Reclass IT costs"), ("480000", "470000", "Reclass"),
+            ("440000", "196000", "Audit fee accrual"), ("450000", "410000", "Reclass IT costs"), ("480000", "470000", "Reclass"),
             ("500000", "176000", "Payroll accrual"), ("420000", "196000", "Utilities accrual"), ("196000", "480000", "Accrual release")]
 
 def journal(bk, budat, cpudt, cputm, usnam, n_lines=None, tcode="FB50", text=None, monat=None, amount=None):
@@ -1016,7 +1016,7 @@ d = YEAR_START
 while d <= YEAR_END:
     if R.random() < 0.8:
         for _ in range(R.randint(1, 4)):
-            d0 = journal("1000", d, d, tm(0, 4), IF_TRAVEL, tcode="PRRW", text="Travel expense posting run", n_lines=2,
+            d0 = journal("1000", d, d, tm(0, 4), IF_TRAVEL, tcode="PRRW", text="Travel expense run", n_lines=2,
                          amount=lognormal_amount(600, 0.8, 30, 9000))
             d0["lines"][0]["HKONT"] = "460000"; d0["lines"][1]["HKONT"] = "176000"; d0["lines"][1]["KOSTL"] = ""
     d += ONE
@@ -1142,6 +1142,194 @@ for po, it, q, day in uninvoiced:
 key("A04_GOODS_NOT_RECEIVED", "A04_N000", "NOISE",
     "Service items (EKPO WEPOS empty) never get a goods receipt by design; an invoice without receipt is normal for them")
 
+# ---------------------------------------------------------------- A01 look alikes (version 1.3)
+# Honest invoices that a good duplicate test still flags, because they look like duplicates on the fields it compares.
+# They are what an auditor clears in review. Built from common, publicly described causes of false positives in
+# duplicate payment testing; the counts are invented and kept small enough to review by hand.
+# They draw from their own random stream, so every other document, amount and finding stays as in version 1.2.
+R_main, R = R, random.Random(SEED + 500)
+look_alikes = []      # (case, family, docs)
+la_case = [0]
+def la_cid():
+    la_case[0] += 1
+    return f"A01_L{la_case[0]:02d}"
+excl = set(used_dup_vendors) | set(rent_vendors) | {thr_vendor} | set(emp_vendors)
+la_pool = [l for l in pool_noise if l not in excl and vendors[l]["ERDAT"].year < 2025]
+la_pool.sort()
+R.shuffle(la_pool)
+def la_vendor(cats):
+    for i, l in enumerate(la_pool):
+        if vendors[l]["cat"] in cats:
+            return la_pool.pop(i)
+    raise SystemExit("look alike vendor pool empty for " + str(cats))
+def la_amount(bk, median, sigma, lo, hi):
+    while True:
+        g = lognormal_amount(median * FX[bk], sigma, lo * FX[bk], hi * FX[bk])
+        if not (bk == "1000" and 480000 <= g < 500000):     # stay clear of the approval limit finding
+            return g
+def la_inv(bk, l, bldat, g, ref, txt, **kw):
+    x = invoice(bk, l, "KR", bldat, g, ref, sgtxt=txt, **kw)
+    x["tags"].append("LA")
+    return x
+def bump(ref, step=1):
+    m = re.search(r"(\d+)(?!.*\d)", ref)
+    s = str(int(m.group(1)) + step).zfill(len(m.group(1)))
+    return ref[:m.start(1)] + s + ref[m.end(1):]
+def la_key(case, family, detail, xs, roles):
+    look_alikes.append((case, family, xs))
+    for x, role in zip(xs, roles):
+        key("A01_DUPLICATE_INVOICE", case, "LOOK_ALIKE", f"{family}: {detail}", doc=x, lifnr=x["LIFNR"], bukrs=x["BUKRS"], role=role)
+
+# 1) one invoice billed in instalments, each instalment posted as its own document with the invoice reference
+for n, same_date in ((2, True), (3, True), (4, True), (2, False)):
+    l = la_vendor(("it", "consulting", "service"))
+    bk = vendors[l]["home"]
+    ref = next_ref(l)
+    g = la_amount(bk, 6000, 0.5, 1500, 30000)
+    bl = rand_workday(D(2025, 2, 3), D(2025, 9, 30))
+    what = {"it": "Annual software licence", "consulting": "Advisory retainer 2025", "service": "Annual service agreement"}[vendors[l]["cat"]]
+    xs = []
+    for i in range(n):
+        bli = bl if same_date else bl + dt.timedelta(days=30 * i)
+        x = la_inv(bk, l, bli, g, ref, f"{what}, instalment {i + 1} of {n}",
+                   cpudt=next_workday(bl + dt.timedelta(days=2)) if same_date else None)
+        x["pay_after"] = bl + dt.timedelta(days=30 * (i + 1) - 3)
+        x["lines"][0]["ZFBDT"] = bl + dt.timedelta(days=30 * i)
+        xs.append(x)
+    la_key(la_cid(), "Instalments", f"one invoice {ref} billed in {n} equal instalments, each posted as its own document with "
+           f"the invoice reference. Clear it: the line item texts say instalment 1 to {n} of {n}, together they equal the "
+           f"invoice total, and each has its own due date.", xs, [f"INSTALMENT_{i + 1}" for i in range(n)])
+
+# 2) fixed price project billed in two equal milestones, both quoting the contract number
+for k in range(4):
+    l = la_vendor(("consulting", "it", "maint", "service"))
+    bk = vendors[l]["home"]
+    ref = R.choice(["PRJ {n}", "Contract {n}", "PO{n}", "Order {n}"]).format(n=R.randint(2000, 9800))
+    g = la_amount(bk, 9000, 0.5, 2500, 60000)
+    bl = rand_workday(D(2025, 1, 15), D(2025, 8, 29))
+    bl2 = bl + dt.timedelta(days=R.randint(25, 75))
+    xs = [la_inv(bk, l, bl, g, ref, "Project milestone 1 of 2, design approved"),
+          la_inv(bk, l, bl2, g, ref, "Project milestone 2 of 2, acceptance")]
+    la_key(la_cid(), "Milestones", f"a fixed price project billed in two equal milestones; the supplier quotes the contract "
+           f"number {ref} as the reference on both. Clear it: the texts name different milestones and the contract splits the "
+           f"price 50/50.", xs, ["MILESTONE_1", "MILESTONE_2"])
+
+# 3) supplier quotes our customer number as the reference on every bill; two equal one off charges
+for k in range(3):
+    l = la_vendor(("it", "utility", "office"))
+    bk = vendors[l]["home"]
+    ref = f"KD {R.randint(10000, 99999)}"
+    monthly = []
+    for m in range(1, 13):
+        bl = D(2025, m, R.randint(3, 8))
+        monthly.append(la_inv(bk, l, bl, la_amount(bk, 700, 0.35, 150, 4000) + m, ref, f"Monthly bill {m:02d}/2025, customer {ref[3:]}"))
+    g = la_amount(bk, 450, 0.4, 90, 2500)
+    bl = rand_workday(D(2025, 3, 3), D(2025, 10, 31))
+    xs = [la_inv(bk, l, bl, g, ref, "One off charge, device for new starter"),
+          la_inv(bk, l, bl + dt.timedelta(days=R.randint(3, 20)), g, ref, "One off charge, device for new starter")]
+    for x in monthly:
+        x["tags"].append("LA_CONTEXT")
+    la_key(la_cid(), "Customer number as reference", f"the supplier prints our customer number {ref} as the reference on "
+           f"every bill; two separate one off charges have the same price. Clear it: two orders by two departments, two "
+           f"delivery notes, both devices in the asset or inventory list.", xs, ["CHARGE_1", "CHARGE_2"])
+
+# 4) small charges entered without any reference, same amount
+for k in range(4):
+    l = la_vendor(("logistics", "office", "other"))
+    bk = vendors[l]["home"]
+    g = la_amount(bk, 60, 0.5, 15, 400)
+    bl = rand_workday(D(2025, 1, 15), D(2025, 9, 30))
+    s = R.randint(70000, 90000)
+    xs = [la_inv(bk, l, bl, g, "", f"Courier shipment {s}"),
+          la_inv(bk, l, bl + dt.timedelta(days=R.randint(10, 60)), g, "", f"Courier shipment {s + R.randint(40, 400)}")]
+    la_key(la_cid(), "Empty reference", "two small charges at the same tariff, both entered without a reference. Clear it: "
+           "the texts carry different shipment numbers; the supplier's statement lists both.", xs, ["CHARGE_1", "CHARGE_2"])
+
+# 5) repeat deliveries on one day: consecutive invoice numbers, same product, same price (rule 4 territory)
+for k in range(12):
+    l = la_vendor(("logistics", "office", "maint", "other"))
+    bk = vendors[l]["home"]
+    ref = next_ref(l)
+    if not re.search(r"\d", ref):
+        ref = f"{ref}{R.randint(100, 999)}"
+    g = la_amount(bk, 1400, 0.6, 200, 9000)
+    bl = rand_workday(D(2025, 1, 15), D(2025, 11, 28))
+    item = {"logistics": "Truck transport, 33 pallets", "office": "Copy paper A4, 40 boxes", "maint": "Filter change, line 2",
+            "other": "Waste container exchange"}[vendors[l]["cat"]]
+    dn = R.randint(400000, 480000)
+    if k % 3 == 2:
+        t1, t2 = f"{item}, delivery note {dn}", f"{item}, delivery note {dn + 1}"
+    else:
+        t1 = t2 = item
+    cp = next_workday(bl + dt.timedelta(days=R.choice([1, 2, 3])))
+    xs = [la_inv(bk, l, bl, g, ref, t1, cpudt=cp), la_inv(bk, l, bl, g, bump(ref), t2, cpudt=cp)]
+    la_key(la_cid(), "Repeat delivery", f"two deliveries of the same item on one day, billed on consecutive invoice numbers "
+           f"{ref} and {bump(ref)}. Clear it: two delivery notes or goods receipts, and the quantity ordered covers both.",
+           xs, ["DELIVERY_1", "DELIVERY_2"])
+
+# 6) the same service at two sites on one day, separate invoices with unrelated numbers, identical text (rule 6 territory)
+for k in range(6):
+    l = la_vendor(("service", "maint", "consulting"))
+    bk = vendors[l]["home"]
+    txt = R.choice(["Safety training ST 12, one day", "Calibration of torque wrench set TW 50", "Forklift inspection, 2 trucks",
+                    "Fire extinguisher check, 40 units", "Workshop 2025, data protection", "Legionella sampling, 6 points"])
+    g = la_amount(bk, 1100, 0.5, 250, 6000)
+    bl = rand_workday(D(2025, 2, 3), D(2025, 11, 28))
+    r1 = next_ref(l)
+    r2 = f"{R.choice(['B', 'W', 'S'])}{R.randint(100000, 999999)}"
+    xs = [la_inv(bk, l, bl, g, r1, txt), la_inv(bk, l, bl, g, r2, txt)]
+    la_key(la_cid(), "Same service at two sites", f"the same service delivered at two sites on one day, invoiced separately "
+           f"({r1} and {r2}) with the same text. Clear it: the cost centres differ and each site confirmed its visit.",
+           xs, ["SITE_1", "SITE_2"])
+
+# 7) invoice reissued with corrected details: original credited in full, new number with a suffix
+for k in range(4):
+    l = la_vendor(("service", "it", "maint", "logistics", "consulting"))
+    bk = vendors[l]["home"]
+    ref = next_ref(l)
+    if not re.search(r"\d", ref):
+        ref = f"{ref}{R.randint(100, 999)}"
+    new = ref + R.choice(["K", "A", "/1", "C"])
+    g = la_amount(bk, 2500, 0.6, 400, 20000)
+    bl = rand_workday(D(2025, 2, 3), D(2025, 9, 30))
+    o = la_inv(bk, l, bl, g, ref, SGTXT_KR.get(vendors[l]["cat"], "Supplier invoice"))
+    o["pay"] = "never"
+    cnd = next_workday(o["CPUDT"] + dt.timedelta(days=R.randint(4, 12)))
+    cn = invoice(bk, l, "KG", cnd, g, f"CN{R.randint(10000, 99999)}", credit=True, tcode="FB65",
+                 sgtxt=f"Cancels {ref}, reissued as {new}")
+    cn["pay"] = "never"; cn["cn_partner"] = True; cn["tags"].append("LA")
+    clr = new_doc(BUKRS=bk, BLART="AB", BLDAT=cnd, BUDAT=cn["BUDAT"], CPUDT=cn["CPUDT"], CPUTM=office_time(),
+                  USNAM=o["USNAM"], TCODE="F-44", kind="clr", pay="never", BKTXT="Clearing with credit note")
+    o["clear_with"] = clr["id"]; cn["clear_with"] = clr["id"]
+    bl2 = bl if k < 2 else bl + dt.timedelta(days=R.randint(8, 20))
+    rb = la_inv(bk, l, bl2, g, new, SGTXT_KR.get(vendors[l]["cat"], "Supplier invoice") + ", reissued",
+                cpudt=next_workday(cnd + ONE))
+    la_key(la_cid(), "Reissued invoice", f"the supplier cancelled invoice {ref} with a full credit note and reissued it as "
+           f"{new} with corrected details. Only the reissued invoice was paid. Clear it: the credit note text names both "
+           f"numbers and the original is cleared by the credit note, not by a payment.", [o, cn, rb],
+           ["CANCELLED", "CREDIT_NOTE", "REISSUED"])
+
+# 8) standard monthly order at a fixed price; two invoice numbers that happen to differ by two swapped digits
+for k in range(3):
+    l = la_vendor(("maint", "service", "office", "other"))
+    bk = vendors[l]["home"]
+    while True:
+        n = R.randint(10000, 89999)
+        s = str(n)
+        i = R.randint(1, 3)
+        sw = s[:i] + s[i + 1] + s[i] + s[i + 2:]
+        if s[i] < s[i + 1] and 5 <= int(sw) - n <= 60:
+            break
+    g = la_amount(bk, 900, 0.4, 200, 4000)
+    bl = rand_workday(D(2025, 2, 3), D(2025, 9, 30))
+    bl2 = bl + dt.timedelta(days=R.randint(28, 45))
+    xs = [la_inv(bk, l, bl, g, s, "Monthly service visit, fixed price"), la_inv(bk, l, bl2, g, sw, "Monthly service visit, fixed price")]
+    la_key(la_cid(), "Swapped digits by chance", f"two monthly service visits at the same fixed price; the supplier's running "
+           f"numbers {s} and {sw} differ by two swapped digits. Clear it: two visit reports, and the numbers fit the supplier's "
+           f"sequence.", xs, ["VISIT_1", "VISIT_2"])
+R = R_main
+
+R_LA = random.Random(SEED + 501)
 # ================================================================ payments
 def run_dates():
     out = []
@@ -1184,7 +1372,7 @@ for d0 in docs:
         if d0.get("pay_after"):
             dd = d0["pay_after"]
         rd = next(r for r in RUNS if r >= dd)
-    manual = R.random() < 0.03
+    manual = (R_LA.random() if "LA" in d0["tags"] else R.random()) < 0.03
     if manual:
         rd = next_workday(max(due(d0) - dt.timedelta(days=3), d0["CPUDT"] + ONE))
         d0["disc"] = 0
@@ -1201,6 +1389,8 @@ for x, x2, paid in recur_extra:
 credits = [d0 for d0 in docs if d0["kind"] == "inv" and d0["credit"] and not d0.get("cn_partner")]
 by_vendor_runs = defaultdict(list)
 for k in pay_groups:
+    if all("LA" in x["tags"] for x in pay_groups[k]):     # look alike only runs do not change version 1.2 choices
+        continue
     by_vendor_runs[(k[0], k[1])].append(k)
 for cn in credits:
     ks = sorted([k for k in by_vendor_runs[(cn["BUKRS"], cn["LIFNR"])] if k[2] > cn["CPUDT"] and k[2] <= YEAR_END and not k[3]], key=lambda k: k[2])
@@ -1221,7 +1411,7 @@ for l in a06_pool:
     ks = sorted([k for k in by_vendor_runs[(vendors[l]["home"], l)] if not k[3]], key=lambda k: k[2])
     for k in ks:
         bk, _, rd, _ = k
-        net = sum(-x["gross"] if x["credit"] else x["gross"] for x in pay_groups[k])
+        net = sum(-x["gross"] if x["credit"] else x["gross"] for x in pay_groups[k] if "LA" not in x["tags"])
         if not (D(2025, 3, 1) <= rd <= D(2025, 11, 27)) or net < 800000 * FX[bk]:
             continue
         if any(abs((k2[2] - rd).days) <= 6 and k2 != k for k2 in by_vendor_runs[(bk, l)]):
@@ -1247,7 +1437,7 @@ for d0 in [x for x in docs if x.get("cn_clear")]:
                  sgtxt=f"Credit note, invoice {d0['XBLNR']} received twice")
     cn["pay"] = "never"; cn["cn_partner"] = True
     clr = new_doc(BUKRS=d0["BUKRS"], BLART="AB", BLDAT=cn["CPUDT"], BUDAT=cn["CPUDT"], CPUDT=cn["CPUDT"],
-                  CPUTM=office_time(), USNAM=d0["USNAM"], TCODE="F-44", kind="clr", pay="never", BKTXT="Clearing invoice with credit note")
+                  CPUTM=office_time(), USNAM=d0["USNAM"], TCODE="F-44", kind="clr", pay="never", BKTXT="Clearing with credit note")
     d0["clear_with"] = clr["id"]; cn["clear_with"] = clr["id"]
     key("A01_DUPLICATE_INVOICE", d0["tags"][-1], "REAL", "Clearing of the duplicate with a supplier credit note (cleared, but not paid)",
         doc=clr, lifnr=d0["LIFNR"], bukrs=d0["BUKRS"], role="CLEARING_NOT_PAYMENT")
@@ -1272,8 +1462,14 @@ for k, items in sorted(pay_groups.items(), key=lambda kv: (kv[0][2], kv[0][0], k
     if rd.year == 2026:
         payments_2026.append(dict(BUKRS=bk, date=rd, items=items))
         continue
-    usr = R.choice(USERS[bk]["tr"])
-    if manual:
+    if all("LA" in x["tags"] for x in items):      # look alike only payment: own stream, time within the run window
+        usr = R_LA.choice(USERS[bk]["tr"])
+        cputm = f"{R_LA.randint(9, 10):02d}:{R_LA.randint(0, 59):02d}:{R_LA.randint(0, 59):02d}"
+    else:
+        usr = R.choice(USERS[bk]["tr"])
+    if all("LA" in x["tags"] for x in items):
+        pass
+    elif manual:
         cputm = office_time()
     else:
         rk = (bk, rd)
@@ -1387,8 +1583,13 @@ def money(c):
 write("T001", T001, ["BUKRS", "BUTXT", "ORT01", "LAND1", "WAERS", "KTOPL"])
 write("SKA1", [dict(KTOPL="LCCA", SAKNR=a, XBILK=b) for a, t, b in GL], ["KTOPL", "SAKNR", "XBILK"])
 write("SKAT", [dict(SPRAS="E", KTOPL="LCCA", SAKNR=a, TXT50=t) for a, t, b in GL], ["SPRAS", "KTOPL", "SAKNR", "TXT50"])
+for v in vendors.values():        # SAP keeps 35 characters in NAME1; the legal form moves to NAME2
+    v["NAME2"] = ""
+    if len(v["NAME1"]) > 35:
+        base, sep, form = v["NAME1"].partition(" GmbH")
+        v["NAME1"], v["NAME2"] = (base, "GmbH" + form) if sep and len(base) <= 35 else (v["NAME1"][:35], v["NAME1"][35:].strip())
 write("LFA1", sorted(vendors.values(), key=lambda v: v["LIFNR"]),
-      ["LIFNR", "NAME1", "STRAS", "PSTLZ", "ORT01", "LAND1", "STCD1", "KTOKK", "ERDAT", "ERNAM", "SPERR", "LOEVM"])
+      ["LIFNR", "NAME1", "NAME2", "STRAS", "PSTLZ", "ORT01", "LAND1", "STCD1", "KTOKK", "ERDAT", "ERNAM", "SPERR", "LOEVM"])
 write("LFB1", sorted(LFB1, key=lambda r: (r["LIFNR"], r["BUKRS"])), ["LIFNR", "BUKRS", "AKONT", "ZTERM", "ZWELS", "REPRF", "ERDAT", "ERNAM", "SPERR"])
 write("LFBK", sorted(LFBK, key=lambda r: r["LIFNR"]), ["LIFNR", "BANKS", "BANKL", "BANKN", "BKONT", "BVTYP", "KOINH"])
 write("TIBAN", sorted(TIBAN.values(), key=lambda r: (r["BANKS"], r["BANKL"], r["BANKN"])), ["BANKS", "BANKL", "BANKN", "BKONT", "IBAN", "VALID_FROM"])
@@ -1449,13 +1650,21 @@ docs_sorted = sorted(docs, key=lambda x: (x["BUKRS"], x["BELNR"]))
 BKPF_COLS = ["BUKRS", "BELNR", "GJAHR", "BLART", "BLDAT", "BUDAT", "MONAT", "CPUDT", "CPUTM", "USNAM", "TCODE", "XBLNR",
              "BKTXT", "WAERS", "STBLG", "STJAH", "AWKEY"]
 write("BKPF", [dict(d0, WAERS=CUR[d0["BUKRS"]]) for d0 in docs_sorted], BKPF_COLS)
-BSEG_COLS = ["BUKRS", "BELNR", "GJAHR", "BUZEI", "BSCHL", "KOART", "SHKZG", "WRBTR", "DMBTR", "MWSKZ", "HKONT", "LIFNR",
+# Group currency EUR (second local currency DMBE2, as set up in a group that reports in EUR): the local amount
+# divided by a fixed monthly rate (units of local currency for 1 EUR; plausible 2025 levels, not official rates)
+GROUP_RATE = {"EUR": [1.0] * 12,
+              "PLN": [4.22, 4.17, 4.19, 4.27, 4.25, 4.27, 4.25, 4.26, 4.27, 4.25, 4.24, 4.22],
+              "GBP": [0.837, 0.832, 0.836, 0.857, 0.846, 0.849, 0.862, 0.866, 0.871, 0.870, 0.879, 0.875]}
+def group_amount(amt, bukrs, monat):
+    return money(round(amt / GROUP_RATE[CUR[bukrs]][min(int(monat), 12) - 1]))
+BSEG_COLS = ["BUKRS", "BELNR", "GJAHR", "BUZEI", "BSCHL", "KOART", "SHKZG", "WRBTR", "DMBTR", "DMBE2", "MWSKZ", "HKONT", "LIFNR",
              "UMSKZ", "ZFBDT", "ZTERM", "ZLSPR", "ZLSCH", "HBKID", "AUGDT", "AUGBL", "EBELN", "EBELP", "MENGE", "KOSTL", "SGTXT"]
 bseg = []
 for d0 in docs_sorted:
     for i, ln in enumerate(d0["lines"], 1):
         r = dict(BUKRS=d0["BUKRS"], BELNR=d0["BELNR"], GJAHR=2025, BUZEI=f"{i:03d}", BSCHL=ln["BSCHL"], KOART=ln["KOART"],
-                 SHKZG=ln["SHKZG"], WRBTR=money(ln["amt"]), DMBTR=money(ln["amt"]), MWSKZ=ln.get("MWSKZ", ""),
+                 SHKZG=ln["SHKZG"], WRBTR=money(ln["amt"]), DMBTR=money(ln["amt"]),
+                 DMBE2=group_amount(ln["amt"], d0["BUKRS"], d0["MONAT"]), MWSKZ=ln.get("MWSKZ", ""),
                  HKONT=ln["HKONT"], LIFNR=ln.get("LIFNR", ""), UMSKZ=ln.get("UMSKZ", ""), ZFBDT=ln.get("ZFBDT", ""),
                  ZTERM=ln.get("ZTERM", ""), ZLSPR=ln.get("ZLSPR", ""), EBELN=ln.get("EBELN", ""), EBELP=ln.get("EBELP", ""),
                  KOSTL=ln.get("KOSTL", ""), SGTXT=ln.get("SGTXT", ""), ZLSCH=ln.get("ZLSCH", ""), HBKID=ln.get("HBKID", ""),
@@ -1470,7 +1679,7 @@ write("BSEG", bseg, BSEG_COLS)
 # BSIK (open) and BSAK (cleared) vendor items, as an auditor would extract them on the extraction date
 hdr = {(d0["BUKRS"], d0["BELNR"]): d0 for d0 in docs}
 VCOLS = ["BUKRS", "LIFNR", "UMSKZ", "AUGDT", "AUGBL", "GJAHR", "BELNR", "BUZEI", "BUDAT", "BLDAT", "CPUDT", "WAERS", "XBLNR",
-         "BLART", "MONAT", "BSCHL", "SHKZG", "DMBTR", "WRBTR", "MWSKZ", "SGTXT", "ZFBDT", "ZTERM", "ZLSPR", "EBELN"]
+         "BLART", "MONAT", "BSCHL", "SHKZG", "DMBTR", "DMBE2", "WRBTR", "MWSKZ", "SGTXT", "ZFBDT", "ZTERM", "ZLSPR", "EBELN"]
 bsik, bsak = [], []
 for r in bseg:
     if r["KOART"] != "K":
@@ -1482,12 +1691,58 @@ for r in bseg:
 write("BSIK", bsik, VCOLS)
 write("BSAK", bsak, VCOLS)
 
+# TCURR exchange rates as SE16N shows them (GDATU as a date; SAP stores it inverted). Type M = standard rate,
+# entered monthly against the group currency EUR with the same rates as DMBE2 above; type P (planning rate) once a year.
+GROUP_RATE_USD = [1.035, 1.041, 1.082, 1.123, 1.128, 1.152, 1.168, 1.163, 1.172, 1.164, 1.158, 1.171]
+tcurr = []
+for y, mth in [(2024, 10), (2024, 11), (2024, 12)] + [(2025, m) for m in range(1, 13)]:
+    i = mth - 1 if y == 2025 else 0
+    for cur, rate in (("GBP", GROUP_RATE["GBP"][i]), ("PLN", GROUP_RATE["PLN"][i]), ("USD", GROUP_RATE_USD[i])):
+        tcurr.append(dict(KURST="M", FCURR="EUR", TCURR=cur, GDATU=f"{y}-{mth:02d}-01", UKURS=f"{rate:.5f}", FFACT=1, TFACT=1))
+for cur, rate in (("GBP", 0.85), ("PLN", 4.30), ("USD", 1.10)):
+    tcurr.append(dict(KURST="P", FCURR="EUR", TCURR=cur, GDATU="2025-01-01", UKURS=f"{rate:.5f}", FFACT=1, TFACT=1))
+tcurr.sort(key=lambda r: (r["KURST"], r["FCURR"], r["TCURR"], r["GDATU"]))
+write("TCURR", tcurr, ["KURST", "FCURR", "TCURR", "GDATU", "UKURS", "FFACT", "TFACT"])
+# T000: the SAP client and its currency (the group currency); T001A: the second local currency of each company
+# code is currency type 30 (group currency), translated at rate type M on the translation date
+write("T000", [dict(MANDT="100", MWAER="EUR")], ["MANDT", "MWAER"])
+write("T001A", [dict(BUKRS=b, CURTP="30", KURST="M", CURSR="1", CURDT="3", CURTP2="", KURST2="", CURSR2="", CURDT2="")
+                for b in sorted(CUR)], ["BUKRS", "CURTP", "KURST", "CURSR", "CURDT", "CURTP2", "KURST2", "CURSR2", "CURDT2"])
+
 with open(os.path.join(IN, "CLOSE_CALENDAR.csv"), "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["GJAHR", "MONAT", "CLOSE_DATE", "NOTE"])
     for p in range(1, 14):
         w.writerow([2025, p, CLOSE[p].isoformat(), "Special period, year end adjustments" if p == 13 else ""])
 
+# look alikes that arise by chance in the generated data: two invoices of one vendor with the same amount within 90 days
+# whose references differ only by two neighbouring characters swapped (running numbers). Labelled so nothing is unexplained.
+def _adj(x):
+    return re.sub(r"[^0-9A-Z]", "", x.upper())
+_seen = {id(d0) for case, fam, xs in look_alikes for d0 in xs}
+_grp = defaultdict(list)
+for d0 in docs:
+    if d0["kind"] == "inv" and not d0["credit"] and d0["STBLG_id"] is None and not d0["tags"] and d0["BLART"] in ("KR", "RE"):
+        _grp[(d0["BUKRS"], d0["LIFNR"], d0["gross"])].append(d0)
+for (bk, l, g), xs in sorted(_grp.items()):
+    xs.sort(key=lambda d0: (d0["BLDAT"], d0["BELNR"]))
+    for i in range(len(xs)):
+        for j in range(i + 1, len(xs)):
+            a, b = xs[i], xs[j]
+            if (b["BLDAT"] - a["BLDAT"]).days > 90:
+                break
+            ra, rb = _adj(a["XBLNR"]), _adj(b["XBLNR"])
+            if len(ra) != len(rb) or len(ra) < 5 or ra == rb or a["BLDAT"] == b["BLDAT"]:
+                continue
+            dif = [k for k in range(len(ra)) if ra[k] != rb[k]]
+            if len(dif) == 2 and dif[1] == dif[0] + 1 and ra[dif[0]] == rb[dif[1]] and ra[dif[1]] == rb[dif[0]]:
+                c = la_cid()
+                look_alikes.append((c, "Swapped digits by chance", [a, b]))
+                for x, role in ((a, "INVOICE_1"), (b, "INVOICE_2")):
+                    key("A01_DUPLICATE_INVOICE", c, "LOOK_ALIKE", f"Swapped digits by chance: two invoices of the same vendor at the "
+                        f"same amount within 90 days whose running numbers {a['XBLNR']} and {b['XBLNR']} differ by two swapped "
+                        f"characters; it arose by chance in the generated data. Clear it: different periods or deliveries, and the "
+                        f"numbers fit the supplier's sequence.", doc=x, lifnr=l, bukrs=bk, role=role)
 # ---------------------------------------------------------------- answer key
 AK = os.path.join(OUT, "ANSWER_KEY"); os.makedirs(AK, exist_ok=True)
 first_in_case = {}

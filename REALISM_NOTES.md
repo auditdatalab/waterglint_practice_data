@@ -14,3 +14,4 @@ The aim is "realistic enough that an auditor recognises it", not a perfect copy 
 10. **No public holidays.** Working days are Monday to Friday. Times are server time, one time zone for all three company codes.
 11. **Payments made in January 2026** are not in the extract. Their numbers still appear in AUGBL of the December invoices they cleared.
 12. **Dormant vendors** are defined within 2025 (no postings until autumn), because the extract covers one year only.
+13. **Look alikes are fewer than in real data.** Version 1.3 adds 44 cases of honest invoices that a duplicate test is right to flag and a reviewer clears (see ANSWER_KEY). Real systems usually give many more for every real duplicate; here they are kept small enough to review by hand.

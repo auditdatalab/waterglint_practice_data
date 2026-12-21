@@ -1,7 +1,7 @@
 """
 Lab 1 test: duplicate vendor invoices SAP did not catch.
 
-Built with AI and checked by an auditor against the answer key (ANSWER_KEY).
+Checked against the answer key (ANSWER_KEY): it finds all 32 real cases and flags 15 look alikes that a reviewer clears.
 Reads BKPF, BSEG, LFA1, LFB1 and LFBK, prints the findings and the count after each
 step, and saves lab1_duplicate_invoices.xlsx (sheets Summary, Details and Run log).
 The Run log sheet records what ran, on which files, and the count after each step.
@@ -14,6 +14,8 @@ import pandas as pd
 STARTED = datetime.now(timezone.utc)
 STEPS = []   # (step, what the test did, count, unit) for the Run log sheet
 
+EXACT_ON = "Check on, exact copy posted"
+
 # Settings you can change
 WINDOW_DAYS = 90        # invoices dated at most this many days apart can be duplicates
 RECURRING_MONTHS = 3    # a charge seen in at least this many months is a recurring charge (rent, lease, service)
@@ -23,9 +25,9 @@ rd = lambda n: pd.read_csv(os.path.join(IN, n + ".csv"), dtype=str, keep_default
 bkpf, bseg, lfa1, lfb1, lfbk = rd("BKPF"), rd("BSEG"), rd("LFA1"), rd("LFB1"), rd("LFBK")
 # Learning version: built and checked only on the Lakeside practice data.
 # The fingerprints below are the five Lakeside files as published on GitHub (line endings ignored).
-LAKESIDE = {"BKPF": "d34f5f698d6956e75621a58e4b0d6550b8597dec2d2c3da876bcae8e1b29f111",
-            "BSEG": "ddbc50ad0bbf76ab4fbedeb8fd83f2186871a1f6bffe4b526331dc452571b192",
-            "LFA1": "5f359b531e84b273a6b5e5ee5ccbd5beaab1b5fe5894e72e385f4ea6142d447f",
+LAKESIDE = {"BKPF": "073f34bd717cafeb78b709ba62fae5f7ec0f43069f438abba94397792f452f35",
+            "BSEG": "51182df178bf47a263a548480ad75f3ef44464d9b4cc87c4296fbb4f7dd06af6",
+            "LFA1": "a0744f4d0e07343a08cd3362c6bf02281a328ba2d1b6200bcdb7c34710fe1f9d",
             "LFB1": "a233f9e32f9abc4a3694d3c592d5d128451cfdad483b93fbadc414c6e7d8b05e",
             "LFBK": "54953d3ab0d15896399abede3354bd95da9e1926df8bf5a799dbdea9bab74e61"}
 same = lambda n: hashlib.sha256(open(os.path.join(IN, n + ".csv"), "rb").read().replace(b"\r", b"")).hexdigest() == LAKESIDE[n]
@@ -313,11 +315,13 @@ def sap_view(g):
         why.append(f"one supplier, {len(accounts)} vendor accounts ({andlist(accounts)}, {link})")
     if off and not why:
         text = "Check switched off. Otherwise an exact copy: SAP would have caught it."
+    elif not why:
+        text = "Check on and an exact copy: SAP warns at entry, but the warning was confirmed and the invoice posted."
     elif off:
         text = "Check switched off. Even with it on, SAP would miss it: " + "; ".join(why) + "."
     else:
         text = "Check on, but " + "; ".join(why) + "."
-    group = "Missed even with the check on" if why else "Check switched off"
+    group = "Missed even with the check on" if why else ("Check switched off" if off else EXACT_ON)
     return group, text.strip(), diff
 view = {}
 diffs = {}
@@ -339,8 +343,11 @@ print(f"The test found {len(cases)} potential duplicate cases ({len(det)} invoic
 print("SAP's own duplicate check compares company code, vendor, currency, invoice date and reference, typed exactly the same,")
 print("and only for vendors where the check is switched on (LFB1 REPRF). It stopped none of these cases:")
 for grp, label in (("Check switched off", "SAP would have caught them, but its check is switched off for these vendors"),
+                   (EXACT_ON, "exact copies at vendors with the check on: SAP warned, and the warning was confirmed"),
                    ("Missed even with the check on", "slip through SAP's check even when it is switched on")):
     sub = cases[cases.SAP_CHECK == grp]
+    if grp == EXACT_ON and not len(sub):
+        continue
     print(f"  {len(sub):>3} cases, {eur(sub[sub.PAID >= 2])} paid more than once: {label}")
 on = cases[cases.SAP_CHECK == "Missed even with the check on"].WHY_SAP_DID_NOT_STOP_IT
 for key, label in (("invoice date differs", "the invoice date differs"), ("reference typed differently", "the reference is typed differently"),
@@ -359,24 +366,43 @@ if len(cred):
     print(f"Of the money paid more than once, the suppliers have already credited {len(cred)} cases with a credit note: "
           + ", ".join(f"{c} {x:,.2f}" for c, x in cred.groupby("CURRENCY").REFUNDED.sum().items()) + f". Still to recover: {rest}.")
 print("All cases are potential duplicates: confirm each one with accounts payable before you report it.")
+
+# Lakeside only: compare each case with the answer key, as a reviewer would after talking to accounts payable
+KEY_FILE = os.path.join(IN, "..", "ANSWER_KEY", "answer_key.csv")
+answer = {}
+if IS_LAKESIDE and os.path.exists(KEY_FILE):
+    ak = pd.read_csv(KEY_FILE, dtype=str, keep_default_na=False)
+    ak = ak[(ak.TEST == "A01_DUPLICATE_INVOICE") & ak.VERDICT.isin(["REAL", "LOOK_ALIKE"])]
+    answer = {(b, n): ("Real duplicate" if v == "REAL" else "Look alike, " + d[0].lower() + d[1:])
+              for b, n, v, d in zip(ak.BUKRS, ak.BELNR, ak.VERDICT, ak.DETAIL)}
+det["ANSWER_KEY"] = [answer.get((b, n), "") for b, n in zip(det.BUKRS, det.BELNR)]
+case_key = det.groupby("CASE").ANSWER_KEY.agg(lambda x: "Real duplicate" if (x == "Real duplicate").any()
+                                                  else (x.iloc[0].split(":")[0] if x.iloc[0] else ""))
+cases["ANSWER_KEY"] = cases.CASE.map(case_key).fillna("")
+if answer:
+    real = cases[cases.ANSWER_KEY == "Real duplicate"]
+    print()
+    print(f"REVIEW AGAINST THE ANSWER KEY (Lakeside only): {len(real)} of {len(cases)} cases are real duplicates, "
+          f"{eur(real[real.PAID >= 2])} paid more than once. The other {len(cases) - len(real)} are look alikes that a reviewer "
+          "clears: column ANSWER KEY says why.")
 if not IS_LAKESIDE:
     print()
     print(NOTICE)
 
 cases = cases.sort_values("CASE")
-summary = cases[["CASE", "WHY_SAP_DID_NOT_STOP_IT", "CHECK_ON", "NAMES", "EXCESS_PAID", "STATUS", "REFUNDED", "REFUND_CREDIT_NOTE", "AMOUNT", "CURRENCY", "VENDORS", "BUKRS", "INVOICES", "PAID", "TYPE"]].rename(columns={
+summary = cases[["CASE"] + (["ANSWER_KEY"] if answer else []) + ["WHY_SAP_DID_NOT_STOP_IT", "CHECK_ON", "NAMES", "EXCESS_PAID", "STATUS", "REFUNDED", "REFUND_CREDIT_NOTE", "AMOUNT", "CURRENCY", "VENDORS", "BUKRS", "INVOICES", "PAID", "TYPE"]].rename(columns={
     "SAP_CHECK": "SAP STANDARD CHECK", "CHECK_ON": "SAP CHECK FOR THIS VENDOR", "WHY_SAP_DID_NOT_STOP_IT": "WHY SAP DID NOT STOP IT", "NAMES": "SUPPLIER", "VENDORS": "VENDOR ACCOUNTS (LIFNR)",
-    "STATUS": "PAYMENT STATUS", "REFUNDED": "CREDITED BY THE SUPPLIER", "REFUND_CREDIT_NOTE": "SUPPLIER CREDIT NOTE (BELNR)", "BUKRS": "COMPANY CODE", "AMOUNT": "AMOUNT", "INVOICES": "INVOICES", "PAID": "INVOICES PAID", "EXCESS_PAID": "PAID MORE THAN ONCE"})
-details = det[["CASE", "DIFFERS_FROM_FIRST_INVOICE", "BUKRS", "LIFNR", "NAME1", "REPRF", "BELNR",
+    "ANSWER_KEY": "ANSWER KEY", "STATUS": "PAYMENT STATUS", "REFUNDED": "CREDITED BY THE SUPPLIER", "REFUND_CREDIT_NOTE": "SUPPLIER CREDIT NOTE (BELNR)", "BUKRS": "COMPANY CODE", "AMOUNT": "AMOUNT", "INVOICES": "INVOICES", "PAID": "INVOICES PAID", "EXCESS_PAID": "PAID MORE THAN ONCE"})
+details = det[["CASE", "ANSWER_KEY", "DIFFERS_FROM_FIRST_INVOICE", "BUKRS", "LIFNR", "NAME1", "REPRF", "BELNR",
     "BLART", "BLDAT", "XBLNR", "WRBTR", "WAERS", "THIS_INVOICE", "ZLSPR", "AUGBL", "PAYMENT_TYPE", "CPUDT", "USNAM", "VENDOR_ERDAT"]].rename(columns={
-    "VENDOR_ERDAT": "VENDOR CREATED ON (ERDAT)",
+    "VENDOR_ERDAT": "VENDOR CREATED ON (ERDAT)", "ANSWER_KEY": "ANSWER KEY",
     "THIS_INVOICE": "THIS INVOICE", "ZLSPR": "PAYMENT BLOCK (ZLSPR)",
     "DIFFERS_FROM_FIRST_INVOICE": "DIFFERS FROM THE FIRST INVOICE", "BUKRS": "COMPANY CODE (BUKRS)",
     "LIFNR": "VENDOR (LIFNR)", "NAME1": "NAME", "REPRF": "DUPLICATE CHECK (REPRF)", "BELNR": "DOCUMENT (BELNR)", "BLART": "TYPE (BLART)",
     "BLDAT": "INVOICE DATE (BLDAT)", "XBLNR": "REFERENCE (XBLNR)", "WRBTR": "AMOUNT (WRBTR)", "WAERS": "CURRENCY (WAERS)",
     "AUGBL": "CLEARING DOCUMENT (AUGBL)", "PAYMENT_TYPE": "CLEARING TYPE", "CPUDT": "ENTERED ON (CPUDT)", "USNAM": "ENTERED BY (USNAM)"})
 details["DUPLICATE CHECK (REPRF)"] = details["DUPLICATE CHECK (REPRF)"].map(lambda x: "off" if flag(x) == "" else "on")
-details = details[["CASE", "NAME", "COMPANY CODE (BUKRS)", "VENDOR (LIFNR)", "CURRENCY (WAERS)", "INVOICE DATE (BLDAT)", "REFERENCE (XBLNR)",
+details = details[["CASE"] + (["ANSWER KEY"] if answer else []) + ["NAME", "COMPANY CODE (BUKRS)", "VENDOR (LIFNR)", "CURRENCY (WAERS)", "INVOICE DATE (BLDAT)", "REFERENCE (XBLNR)",
                    "AMOUNT (WRBTR)", "DUPLICATE CHECK (REPRF)", "DIFFERS FROM THE FIRST INVOICE", "THIS INVOICE", "PAYMENT BLOCK (ZLSPR)", "DOCUMENT (BELNR)", "TYPE (BLART)",
                    "CLEARING DOCUMENT (AUGBL)", "CLEARING TYPE", "ENTERED ON (CPUDT)", "ENTERED BY (USNAM)", "VENDOR CREATED ON (ERDAT)"]]
 order = {c: i for i, c in enumerate(summary.CASE)}

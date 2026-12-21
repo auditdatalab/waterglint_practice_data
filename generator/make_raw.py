@@ -8,7 +8,7 @@ Usage: python make_raw.py DATASET_FOLDER
 """
 import sys, os, csv, re
 
-AMOUNT_COLS = {"WRBTR", "DMBTR", "NETPR", "NETWR"}
+AMOUNT_COLS = {"WRBTR", "DMBTR", "DMBE2", "NETPR", "NETWR", "UKURS"}
 ALPHA_COLS = {"LIFNR", "BELNR", "AUGBL", "STBLG", "EBELN", "ANLN1", "PERNR", "CHANGENR", "OBJECTID"}
 DATE_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 

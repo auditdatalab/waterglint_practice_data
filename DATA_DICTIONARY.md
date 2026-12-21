@@ -66,12 +66,15 @@ Business rules that the tests rely on:
 ### T001: company codes
 BUKRS company code; BUTXT name; ORT01 city; LAND1 country; WAERS local currency; KTOPL chart of accounts (LCCA for all).
 
+### T000, T001A and TCURR: group currency and exchange rates
+T000: MANDT client (100) and MWAER its currency, the group currency EUR. T001A: per company code, CURTP the currency type of the second local currency DMBE2 (30 = group currency), KURST the exchange rate type used for it (M), CURSR and CURDT how it is translated; CURTP2 to CURDT2 the third local currency (not used here). TCURR: exchange rates. KURST rate type (M standard rate, monthly; P planning rate, once a year), FCURR from currency, TCURR to currency, GDATU valid from (shown as a date, as SE16N shows it; SAP stores it inverted as 99999999 minus yyyymmdd), UKURS rate (units of TCURR for FFACT units of FCURR; a negative rate is an indirect quotation), FFACT and TFACT ratios. Rates here are plausible 2025 levels, not official rates.
+
 ### SKA1 and SKAT: GL accounts
 SAKNR account number; XBILK X for balance sheet accounts, empty for profit and loss; TXT50 account name (in SKAT). Key accounts: 160000 trade payables (vendor reconciliation account), 191100 GR/IR clearing (goods received, invoice received), 300000 raw materials inventory, 154000 input VAT, 159000 down payments made, 113109 bank outgoing payments clearing, 276000 cash discount received, 196000 accrued expenses.
 
 ### LFA1: vendor master (general data)
 * LIFNR vendor number (10 characters, leading zeros).
-* NAME1 name; STRAS street; PSTLZ postal code; ORT01 city; LAND1 country.
+* NAME1 name (35 characters, as in SAP); NAME2 the rest of a longer name, here the legal form (for example GmbH & Co. KG); STRAS street; PSTLZ postal code; ORT01 city; LAND1 country.
 * STCD1 tax number. Two vendor accounts with the same STCD1 are the same supplier. Empty for employee vendors.
 * KTOKK account group: ZDOM normal vendor, ZEMP employee paid as a vendor (travel expense refunds).
 * ERDAT creation date; ERNAM user who created the vendor.
@@ -101,15 +104,15 @@ EBELN, EBELP: purchase order item. VGABE 1 goods receipt, 2 invoice. GJAHR and B
 * CPUDT entry date and CPUTM entry time: when the user actually saved the document. Comparing CPUDT with BUDAT shows late entries.
 * USNAM user who posted. TCODE transaction used (FB60, MIRO, FB65, FB50, FB08 reversal, F110 payment run, FBD5 recurring entries, PRRW travel interface, AFAB depreciation, plus manual payment and clearing transactions).
 * XBLNR reference: the supplier's invoice number as typed by the clerk. It is free text, so spaces, leading zeros, dashes, slashes and lower case vary.
-* BKTXT header text. WAERS document currency (always the company code currency in this dataset).
+* BKTXT header text (25 characters, as in SAP). WAERS document currency (always the company code currency in this dataset).
 * STBLG reversal document number; STJAH its fiscal year.
 * AWKEY reference key: for goods receipts the material document number and year, for MIRO invoices the invoice document number and year.
 
-### BSEG: accounting document lines (simplified, 25 of several hundred fields)
+### BSEG: accounting document lines (simplified, 26 of several hundred fields)
 * BUKRS, BELNR, GJAHR, BUZEI (line number).
 * BSCHL posting key: 31 vendor invoice (credit), 21 vendor credit note (debit), 25 vendor payment (debit), 29 down payment (debit), 40 GL debit, 50 GL credit, 86 GR/IR debit and 87 GR/IR credit (in invoices), 89 inventory debit, 81 consumption debit, 96 GR/IR credit, 99 and 91 their reversal in returns.
 * KOART account type: K vendor line, S GL line.
-* SHKZG S debit, H credit. WRBTR amount in document currency; DMBTR amount in local currency (equal here).
+* SHKZG S debit, H credit. WRBTR amount in document currency; DMBTR amount in local currency (equal here); DMBE2 amount in the second local currency, set up as group currency EUR (table T001A, currency type 30): the local amount at the monthly rate of type M in TCURR.
 * MWSKZ tax code (V1 19% Germany, V3 23% Poland, V5 20% UK, V0 no tax).
 * HKONT GL account (160000 on vendor lines). LIFNR vendor (vendor lines only).
 * UMSKZ special GL indicator: A means down payment. Empty for normal items.

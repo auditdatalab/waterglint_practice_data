@@ -1,6 +1,6 @@
-# Analytics with AI: audit analytics labs on practice SAP data
+# SAP audit analytics: Free labs on synthetic SAP data
 
-**By [Audit Data Lab](https://auditdatalab.com).** Every test is built with AI and checked by an auditor against an answer key. You get the checked result in one click. You don't need to code. You need to know the right questions, and how to check the answers.
+**By [Audit Data Lab](https://auditdatalab.com).** Every test is checked against an answer key. You get the result in one click. You don't need to code. You need to know the right questions, and how to check the answers.
 
 Every two weeks Audit Data Lab publishes one lab: one audit test, done in your browser in Google Colab, with nothing to install.
 
@@ -11,7 +11,7 @@ Every two weeks Audit Data Lab publishes one lab: one audit test, done in your b
 * Explore the result with AI and prepare for the talk with the control owner
 * Keep the test and its result as an audit trail you can rerun
 
-The data is invented: one fictional manufacturer, Lakeside Components Group, with SAP style tables for fiscal year 2025 and planted findings hidden among harmless look alikes.
+The data is invented: one fictional manufacturer, Lakeside Components Group, with 26 SAP style tables for fiscal year 2025 and nine planted findings hidden among harmless look alikes. Version 1.3 adds honest invoices that look like duplicates on every field a test compares, as in real data: the test flags them, and you clear them in the review.
 
 ## The labs
 

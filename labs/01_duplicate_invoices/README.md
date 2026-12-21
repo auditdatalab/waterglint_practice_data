@@ -11,7 +11,7 @@ Click the button to run this lab in your browser. Nothing to install, and you do
 | Step | What you do |
 |---|---|
 | 1. Get the data | One click loads the Lakeside practice tables |
-| 2. Run the test | One click shows every duplicate and why SAP's own check did not stop it, and saves an Excel file |
+| 2. Run the test | One click shows every case the test flags and why SAP's own check did not stop it, separates the real duplicates from the look alikes, and saves an Excel file |
 | 3. Read the result from the generated Excel file | Download it with one click: Summary, Details and Run log sheets, and the gap in SAP's standard check |
 | 4. Ask AI about your result | Three starter questions for Gemini about the result, then your own. Exploratory: always validate an AI answer before you draw a conclusion |
 
@@ -19,24 +19,27 @@ Click the button to run this lab in your browser. Nothing to install, and you do
 
 SAP's own duplicate check compares company code, vendor, currency, invoice date and reference, typed exactly the same, and only for vendors where the check is switched on (LFB1 REPRF). The test finds what slips through.
 
-| Finding | Lakeside |
-|---|---|
-| Look alike pairs a simple match on vendor, amount and reference gives you | 440 |
-| Potential duplicate cases (groups of matching invoices) | 32, with 65 invoices |
-| Cases paid more than once | 24, EUR 197,100.90 paid too much |
-| Of the money paid more than once, already credited by the suppliers | 3 cases, EUR 29,111.57; still to recover EUR 167,989.33 |
-| Cases posted twice, not paid twice | 8: 2 still open and not blocked, 3 on payment block, 3 already corrected with a supplier credit note |
-| Cases SAP would have caught, but its check is switched off for the vendor | 7, EUR 61,510.99 |
-| Cases that slip through SAP's check even when it is switched on | 25, EUR 135,589.91 |
-| Of these, the invoice date differs | 25 |
-| Of these, the reference is typed differently | 8 |
-| Of these, the same supplier has two vendor accounts | 6 |
+| Finding | Flagged by the test | Real duplicates after review (answer key) |
+|---|---|---|
+| Look alike pairs a simple match on vendor, amount and reference gives you | 462 | |
+| Potential duplicate cases (groups of matching invoices) | 47, with 98 invoices | 32, with 65 invoices |
+| Cases paid more than once | 39: EUR 242,322.14 and PLN 85,258.55 | 24, EUR 197,100.90 paid too much |
+| Of the money paid more than once, already credited by the suppliers | 3 cases, EUR 29,111.57 | 3 cases, EUR 29,111.57; still to recover EUR 167,989.33 |
+| Cases posted twice, not paid twice | 8 | 8: 2 still open and not blocked, 3 on payment block, 3 already corrected with a supplier credit note |
+| Cases SAP would have caught, but its check is switched off for the vendor | 7, EUR 61,510.99 | 7, EUR 61,510.99 |
+| Exact copies at vendors with the check on: SAP warned, the warning was confirmed | 3 | none |
+| Cases that slip through SAP's check even when it is switched on | 37 | 25, EUR 135,589.91 |
+| Of these, the invoice date differs | 37 | 25 |
+| Of these, the reference is typed differently | 8 | 8 |
+| Of these, the same supplier has two vendor accounts | 6 | 6 |
+
+The test flags 15 cases that are not duplicates: instalments, milestones, a customer number printed as the reference, small charges without a reference. Real data is full of these. On Lakeside the column ANSWER KEY in the result file says which cases are real and why the others can be cleared; on your own data that is the review you do with accounts payable.
 
 A case can have more than one reason. Every case is a potential duplicate until it is confirmed with the control owner.
 
 ## The result file
 
-The test saves lab1_duplicate_invoices.xlsx with three sheets. **Summary** has one row per case: the 24 cases paid more than once first, largest amount first, then the 8 cases posted twice but not paid twice, with what to do about each. It shows whether SAP's duplicate check is on for the vendor and why SAP did not stop the case, in one sentence. **Details** shows the invoices of each case directly below each other; its first columns are exactly the fields SAP's check compares, so you see at a glance what differs, and the column THIS INVOICE says whether each invoice was paid, is on payment block, is still open or was cleared with a credit note. **Run log** records what ran and on which data: the script and input file fingerprints (SHA256), the rows read, the count after each step and the result, so the run can be evidenced and repeated.
+The test saves lab1_duplicate_invoices.xlsx with three sheets. **Summary** has one row per case: the cases paid more than once first, largest amount first, then the cases posted twice but not paid twice, with what to do about each. It shows whether SAP's duplicate check is on for the vendor and why SAP did not stop the case, in one sentence. **Details** shows the invoices of each case directly below each other; its first columns are exactly the fields SAP's check compares, so you see at a glance what differs, and the column THIS INVOICE says whether each invoice was paid, is on payment block, is still open or was cleared with a credit note. **Run log** records what ran and on which data: the script and input file fingerprints (SHA256), the rows read, the count after each step and the result, so the run can be evidenced and repeated.
 
 ## Files in this folder
 
@@ -67,7 +70,7 @@ You need read only access to these tables. [Which SAP auditor access to request]
 
 **solution.py is the learning version.** It is built and checked only on the Lakeside files. It does not check your files, your settings or completeness, so on any other files it runs but marks the result "NOT VALIDATED" (at the top of the output and on a first sheet in the Excel file). A work kit for your own SAP data is in preparation.
 
-Run the AI's script where your organisation allows company data. Never paste company data into a public AI tool.
+Run the test where your organisation allows company data. Never paste company data into a public AI tool.
 
 ## Challenge
 
