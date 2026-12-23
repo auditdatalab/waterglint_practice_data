@@ -4,13 +4,13 @@ Paste this whole file into your AI assistant before you ask it to write a test. 
 
 ## The company
 
-**Lakeside Components Group** is a fictional industrial manufacturer with three company codes:
+**WaterGlint Components Group** is a fictional industrial manufacturer with three company codes:
 
 | BUKRS | Company | Country | Currency |
 |---|---|---|---|
-| 1000 | Lakeside Components GmbH | Germany | EUR |
-| 2000 | Lakeside Components Polska Sp. z o.o. | Poland | PLN |
-| 3000 | Lakeside Components UK Ltd | United Kingdom | GBP |
+| 1000 | WaterGlint Components GmbH | Germany | EUR |
+| 2000 | WaterGlint Components Polska Sp. z o.o. | Poland | PLN |
+| 3000 | WaterGlint Components UK Ltd | United Kingdom | GBP |
 
 Fiscal year 2025 equals the calendar year, with periods 1 to 12 and special period 13 for year end adjustments. The data was extracted on 31 January 2026.
 
@@ -64,7 +64,7 @@ Business rules that the tests rely on:
 ## Tables and fields
 
 ### T001: company codes
-BUKRS company code; BUTXT name; ORT01 city; LAND1 country; WAERS local currency; KTOPL chart of accounts (LCCA for all).
+BUKRS company code; BUTXT name; ORT01 city; LAND1 country; WAERS local currency; KTOPL chart of accounts (WGCA for all).
 
 ### T000, T001A and TCURR: group currency and exchange rates
 T000: MANDT client (100) and MWAER its currency, the group currency EUR. T001A: per company code, CURTP the currency type of the second local currency DMBE2 (30 = group currency), KURST the exchange rate type used for it (M), CURSR and CURDT how it is translated; CURTP2 to CURDT2 the third local currency (not used here). TCURR: exchange rates. KURST rate type (M standard rate, monthly; P planning rate, once a year), FCURR from currency, TCURR to currency, GDATU valid from (shown as a date, as SE16N shows it; SAP stores it inverted as 99999999 minus yyyymmdd), UKURS rate (units of TCURR for FFACT units of FCURR; a negative rate is an indirect quotation), FFACT and TFACT ratios. Rates here are plausible 2025 levels, not official rates.

@@ -2,7 +2,7 @@
 
 **The question:** which supplier invoices were paid twice, and why did SAP's own duplicate check not stop them?
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/auditdatalab/lakeside_practice_data/blob/main/labs/01_duplicate_invoices/notebook.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/auditdatalab/waterglint_practice_data/blob/main/labs/01_duplicate_invoices/notebook.ipynb)
 
 Click the button to run this lab in your browser. Nothing to install, and you do not need to code.
 
@@ -10,7 +10,7 @@ Click the button to run this lab in your browser. Nothing to install, and you do
 
 | Step | What you do |
 |---|---|
-| 1. Get the data | One click loads the Lakeside practice tables |
+| 1. Get the data | One click loads the WaterGlint practice tables |
 | 2. Run the test | One click shows every case the test flags and why SAP's own check did not stop it, separates the real duplicates from the look alikes, and saves an Excel file |
 | 3. Read the result from the generated Excel file | Download it with one click: Summary, Details and Run log sheets, and the gap in SAP's standard check |
 | 4. Ask AI about your result | Three starter questions for Gemini about the result, then your own. Exploratory: always validate an AI answer before you draw a conclusion |
@@ -33,7 +33,7 @@ SAP's own duplicate check compares company code, vendor, currency, invoice date 
 | Of these, the reference is typed differently | 8 | 8 |
 | Of these, the same supplier has two vendor accounts | 6 | 6 |
 
-The test flags 15 cases that are not duplicates: instalments, milestones, a customer number printed as the reference, small charges without a reference. Real data is full of these. On Lakeside the column ANSWER KEY in the result file says which cases are real and why the others can be cleared; on your own data that is the review you do with accounts payable.
+The test flags 15 cases that are not duplicates: instalments, milestones, a customer number printed as the reference, small charges without a reference. Real data is full of these. On WaterGlint the column ANSWER KEY in the result file says which cases are real and why the others can be cleared; on your own data that is the review you do with accounts payable.
 
 A case can have more than one reason. Every case is a potential duplicate until it is confirmed with the control owner.
 
@@ -66,9 +66,9 @@ To run the same test at work, extract these tables from SAP (for example with SE
 
 You need read only access to these tables. [Which SAP auditor access to request](https://auditdatalab.com/sap-access-for-auditors) shows exactly what to ask your IT team for, display only.
 
-**Expect more work on real data.** Lakeside is small: about 55,000 documents with 165,000 lines. A real company can have millions of lines in BKPF and BSEG, and in BSIK and BSAK too. Getting the data out and cleaning it usually takes most of the time of a test (surveys of data analysts put it at roughly half to 80%), and the script can run for minutes or hours instead of seconds. For very large tables, extract by company code or by period.
+**Expect more work on real data.** WaterGlint is small: about 55,000 documents with 165,000 lines. A real company can have millions of lines in BKPF and BSEG, and in BSIK and BSAK too. Getting the data out and cleaning it usually takes most of the time of a test (surveys of data analysts put it at roughly half to 80%), and the script can run for minutes or hours instead of seconds. For very large tables, extract by company code or by period.
 
-**solution.py is the learning version.** It is built and checked only on the Lakeside files. It does not check your files, your settings or completeness, so on any other files it runs but marks the result "NOT VALIDATED" (at the top of the output and on a first sheet in the Excel file). A work kit for your own SAP data is in preparation.
+**solution.py is the learning version.** It is built and checked only on the WaterGlint files. It does not check your files, your settings or completeness, so on any other files it runs but marks the result "NOT VALIDATED" (at the top of the output and on a first sheet in the Excel file). A work kit for your own SAP data is in preparation.
 
 Run the test where your organisation allows company data. Never paste company data into a public AI tool.
 

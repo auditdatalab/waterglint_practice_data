@@ -1,7 +1,7 @@
 """
 Audit Data Lab practice dataset generator.
 
-Builds the fictional "Lakeside Components Group" SAP style extract for fiscal
+Builds the fictional "WaterGlint Components Group" SAP style extract for fiscal
 year 2025, with planted audit findings and a separate answer key.
 
 Everything here is invented. Table and field names follow SAP's public
@@ -74,9 +74,9 @@ def lognormal_amount(median, sigma, lo, hi):
 
 # ---------------------------------------------------------------- company codes
 T001 = [
-    dict(BUKRS="1000", BUTXT="Lakeside Components GmbH", ORT01="Hamburg", LAND1="DE", WAERS="EUR", KTOPL="LCCA"),
-    dict(BUKRS="2000", BUTXT="Lakeside Components Polska Sp. z o.o.", ORT01="Poznan", LAND1="PL", WAERS="PLN", KTOPL="LCCA"),
-    dict(BUKRS="3000", BUTXT="Lakeside Components UK Ltd", ORT01="Leeds", LAND1="GB", WAERS="GBP", KTOPL="LCCA"),
+    dict(BUKRS="1000", BUTXT="WaterGlint Components GmbH", ORT01="Hamburg", LAND1="DE", WAERS="EUR", KTOPL="WGCA"),
+    dict(BUKRS="2000", BUTXT="WaterGlint Components Polska Sp. z o.o.", ORT01="Poznan", LAND1="PL", WAERS="PLN", KTOPL="WGCA"),
+    dict(BUKRS="3000", BUTXT="WaterGlint Components UK Ltd", ORT01="Leeds", LAND1="GB", WAERS="GBP", KTOPL="WGCA"),
 ]
 CUR = {"1000": "EUR", "2000": "PLN", "3000": "GBP"}
 FX = {"1000": 1.0, "2000": 4.3, "3000": 0.85}           # amount scale only
@@ -1581,8 +1581,8 @@ def money(c):
     return f"{c/100:.2f}"
 
 write("T001", T001, ["BUKRS", "BUTXT", "ORT01", "LAND1", "WAERS", "KTOPL"])
-write("SKA1", [dict(KTOPL="LCCA", SAKNR=a, XBILK=b) for a, t, b in GL], ["KTOPL", "SAKNR", "XBILK"])
-write("SKAT", [dict(SPRAS="E", KTOPL="LCCA", SAKNR=a, TXT50=t) for a, t, b in GL], ["SPRAS", "KTOPL", "SAKNR", "TXT50"])
+write("SKA1", [dict(KTOPL="WGCA", SAKNR=a, XBILK=b) for a, t, b in GL], ["KTOPL", "SAKNR", "XBILK"])
+write("SKAT", [dict(SPRAS="E", KTOPL="WGCA", SAKNR=a, TXT50=t) for a, t, b in GL], ["SPRAS", "KTOPL", "SAKNR", "TXT50"])
 for v in vendors.values():        # SAP keeps 35 characters in NAME1; the legal form moves to NAME2
     v["NAME2"] = ""
     if len(v["NAME1"]) > 35:

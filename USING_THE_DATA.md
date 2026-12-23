@@ -4,7 +4,7 @@ Most people use the Colab notebooks linked on the [front page](README.md). This 
 
 ## Excel, Power BI or an audit tool (IDEA, Arbutus, ACL)
 
-1. Download the whole dataset as one zip file: **[Download](https://github.com/auditdatalab/lakeside_practice_data/archive/refs/heads/main.zip)** (or on the repository page: Code, Download ZIP). Unzip it.
+1. Download the whole dataset as one zip file: **[Download](https://github.com/auditdatalab/waterglint_practice_data/archive/refs/heads/main.zip)** (or on the repository page: Code, Download ZIP). Unzip it.
 2. The tables are in the **INPUTS** folder as CSV files.
 3. Import them as text. In Excel: Data, From Text/CSV, Transform Data, select all columns, set the data type to **Text**, then change only amount columns (WRBTR, DMBTR) to decimal numbers. Opening a CSV by double click removes the leading zeros from vendor and document numbers, and joins will fail.
 4. Read **DATA_DICTIONARY.md** for the meaning of every table and field, and the folder of each lab for its rules and expected numbers.

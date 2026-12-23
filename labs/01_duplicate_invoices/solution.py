@@ -20,23 +20,23 @@ EXACT_ON = "Check on, exact copy posted"
 WINDOW_DAYS = 90        # invoices dated at most this many days apart can be duplicates
 RECURRING_MONTHS = 3    # a charge seen in at least this many months is a recurring charge (rent, lease, service)
 
-IN = sys.argv[1] if len(sys.argv) > 1 else next((f for f in ("lakeside_practice_data/INPUTS", "INPUTS") if os.path.isdir(f)), "INPUTS")
+IN = sys.argv[1] if len(sys.argv) > 1 else next((f for f in ("waterglint_practice_data/INPUTS", "INPUTS") if os.path.isdir(f)), "INPUTS")
 rd = lambda n: pd.read_csv(os.path.join(IN, n + ".csv"), dtype=str, keep_default_na=False)
 bkpf, bseg, lfa1, lfb1, lfbk = rd("BKPF"), rd("BSEG"), rd("LFA1"), rd("LFB1"), rd("LFBK")
-# Learning version: built and checked only on the Lakeside practice data.
-# The fingerprints below are the five Lakeside files as published on GitHub (line endings ignored).
-LAKESIDE = {"BKPF": "073f34bd717cafeb78b709ba62fae5f7ec0f43069f438abba94397792f452f35",
+# Learning version: built and checked only on the WaterGlint practice data.
+# The fingerprints below are the five WaterGlint files as published on GitHub (line endings ignored).
+WATERGLINT = {"BKPF": "073f34bd717cafeb78b709ba62fae5f7ec0f43069f438abba94397792f452f35",
             "BSEG": "51182df178bf47a263a548480ad75f3ef44464d9b4cc87c4296fbb4f7dd06af6",
             "LFA1": "a0744f4d0e07343a08cd3362c6bf02281a328ba2d1b6200bcdb7c34710fe1f9d",
             "LFB1": "a233f9e32f9abc4a3694d3c592d5d128451cfdad483b93fbadc414c6e7d8b05e",
             "LFBK": "54953d3ab0d15896399abede3354bd95da9e1926df8bf5a799dbdea9bab74e61"}
-same = lambda n: hashlib.sha256(open(os.path.join(IN, n + ".csv"), "rb").read().replace(b"\r", b"")).hexdigest() == LAKESIDE[n]
-IS_LAKESIDE = all(same(n) for n in LAKESIDE)
+same = lambda n: hashlib.sha256(open(os.path.join(IN, n + ".csv"), "rb").read().replace(b"\r", b"")).hexdigest() == WATERGLINT[n]
+IS_WATERGLINT = all(same(n) for n in WATERGLINT)
 NOTICE = ("NOT VALIDATED FOR THESE FILES. This is the learning version of the Lab 1 test, built and checked only on the "
-          "Lakeside practice data. It does not check your files, your settings or completeness, so its result on your own "
+          "WaterGlint practice data. It does not check your files, your settings or completeness, so its result on your own "
           "SAP data is not validated and is not fit for an audit file. A work kit for your own SAP data is in preparation: "
           "auditdatalab.com/lab1")
-if not IS_LAKESIDE:
+if not IS_WATERGLINT:
     print("=" * 100)
     print(NOTICE)
     print("=" * 100)
@@ -367,10 +367,10 @@ if len(cred):
           + ", ".join(f"{c} {x:,.2f}" for c, x in cred.groupby("CURRENCY").REFUNDED.sum().items()) + f". Still to recover: {rest}.")
 print("All cases are potential duplicates: confirm each one with accounts payable before you report it.")
 
-# Lakeside only: compare each case with the answer key, as a reviewer would after talking to accounts payable
+# WaterGlint only: compare each case with the answer key, as a reviewer would after talking to accounts payable
 KEY_FILE = os.path.join(IN, "..", "ANSWER_KEY", "answer_key.csv")
 answer = {}
-if IS_LAKESIDE and os.path.exists(KEY_FILE):
+if IS_WATERGLINT and os.path.exists(KEY_FILE):
     ak = pd.read_csv(KEY_FILE, dtype=str, keep_default_na=False)
     ak = ak[(ak.TEST == "A01_DUPLICATE_INVOICE") & ak.VERDICT.isin(["REAL", "LOOK_ALIKE"])]
     answer = {(b, n): ("Real duplicate" if v == "REAL" else "Look alike, " + d[0].lower() + d[1:])
@@ -382,10 +382,10 @@ cases["ANSWER_KEY"] = cases.CASE.map(case_key).fillna("")
 if answer:
     real = cases[cases.ANSWER_KEY == "Real duplicate"]
     print()
-    print(f"REVIEW AGAINST THE ANSWER KEY (Lakeside only): {len(real)} of {len(cases)} cases are real duplicates, "
+    print(f"REVIEW AGAINST THE ANSWER KEY (WaterGlint only): {len(real)} of {len(cases)} cases are real duplicates, "
           f"{eur(real[real.PAID >= 2])} paid more than once. The other {len(cases) - len(real)} are look alikes that a reviewer "
           "clears: column ANSWER KEY says why.")
-if not IS_LAKESIDE:
+if not IS_WATERGLINT:
     print()
     print(NOTICE)
 
@@ -467,7 +467,7 @@ with pd.ExcelWriter(OUT, engine="openpyxl") as xl:
     res += [("  " + NOT_PAID[u][0], int(n), "cases") for u, n in cases[cases.URGENCY > 0].URGENCY.value_counts().sort_index().items()]
     rows += [("", f, v, u) for f, v, u in res]
     ws = xl.book.create_sheet("Run log")
-    if not IS_LAKESIDE:
+    if not IS_WATERGLINT:
         rows.insert(0, ("NOTICE", NOTICE, None, None))
         nw = xl.book.create_sheet("NOT VALIDATED", 0)
         nw.column_dimensions["A"].width = 110

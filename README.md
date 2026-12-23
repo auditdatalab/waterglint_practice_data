@@ -11,13 +11,13 @@ Every two weeks Audit Data Lab publishes one lab: one audit test, done in your b
 * Explore the result with AI and prepare for the talk with the control owner
 * Keep the test and its result as an audit trail you can rerun
 
-The data is invented: one fictional manufacturer, Lakeside Components Group, with 26 SAP style tables for fiscal year 2025 and nine planted findings hidden among harmless look alikes. Version 1.3 adds honest invoices that look like duplicates on every field a test compares, as in real data: the test flags them, and you clear them in the review.
+The data is invented: one fictional manufacturer, WaterGlint Components Group, with 26 SAP style tables for fiscal year 2025 and nine planted findings hidden among harmless look alikes. Version 1.3 adds honest invoices that look like duplicates on every field a test compares, as in real data: the test flags them, and you clear them in the review. Until version 1.3 this company was called Lakeside Components Group; version 1.4 changes only the name, and every figure is the same.
 
 ## The labs
 
 | Lab | The audit question | Run it in your browser |
 |---|---|---|
-| [Lab 1: Duplicate vendor invoices SAP did not catch](labs/01_duplicate_invoices/) | Which supplier invoices were paid twice, and why did SAP's own check not stop them? | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/auditdatalab/lakeside_practice_data/blob/main/labs/01_duplicate_invoices/notebook.ipynb) |
+| [Lab 1: Duplicate vendor invoices SAP did not catch](labs/01_duplicate_invoices/) | Which supplier invoices were paid twice, and why did SAP's own check not stop them? | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/auditdatalab/waterglint_practice_data/blob/main/labs/01_duplicate_invoices/notebook.ipynb) |
 
 Click the button, sign in with any Google account, and follow the notebook from top to bottom. The observation write up for each lab comes with the newsletter: free at **[auditdatalab.com](https://auditdatalab.com)**.
 
@@ -29,6 +29,6 @@ The dataset is free to use in classes and training. You can also open the tables
 
 ## Licence
 
-Data and documentation: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code: MIT (see LICENSE). Please credit "Lakeside practice data by Audit Data Lab" when you use it in training material.
+Data and documentation: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code: MIT (see LICENSE). Please credit "WaterGlint practice data by Audit Data Lab" when you use it in training material.
 
 *Educational material, not professional advice for any specific organisation.*
