@@ -1,515 +1,419 @@
 """
 Lab 1 test: duplicate vendor invoices SAP did not catch.
 
-Checked against the answer key (ANSWER_KEY): it finds all 32 real cases and flags 15 look alikes that a reviewer clears.
-Reads BKPF, BSEG, LFA1, LFB1 and LFBK, prints the findings and the count after each
-step, and saves lab1_duplicate_invoices.xlsx (sheets Summary, Details and Run log).
-The Run log sheet records what ran, on which files, and the count after each step.
-Run:  python duplicate_invoices_test.py FOLDER_WITH_THE_CSV_FILES
+The learning version, for the WaterGlint practice data. It reads seven SAP tables, finds the potential
+duplicates and saves them in lab1_duplicate_invoices.xlsx (sheets Summary, Details and Run log).
+On the practice data the cases, their numbers and the amounts are the same as in the Lab 1 Runner: 50 cases, 32 of them real.
+Run:  python solution.py FOLDER_WITH_THE_CSV_FILES
 """
-import sys, os, re, hashlib, platform
-from datetime import datetime, timezone
+import hashlib, os, platform, re, sys
+from datetime import datetime
 import pandas as pd
-
-STARTED = datetime.now(timezone.utc)
-STEPS = []   # (step, what the test did, count, unit) for the Run log sheet
-
-EXACT_ON = "Check on, exact copy posted"
+from openpyxl.styles import Alignment, Font, PatternFill
 
 # Settings you can change
-WINDOW_DAYS = 90        # invoices dated at most this many days apart can be duplicates
-RECURRING_MONTHS = 3    # a charge seen in at least this many months is a recurring charge (rent, lease, service)
+WINDOW_DAYS = 90        # invoice dates at most this many days apart
+RECURRING_MONTHS = 3    # the same charge in this many months is a recurring charge (rent, lease, service)
+MIN_AMOUNT = 500        # smaller pairs are counted, but left out (in the group currency)
+MIN_LENGTH = 5          # shorter references are too short to call them near
 
-IN = sys.argv[1] if len(sys.argv) > 1 else next((f for f in ("waterglint_practice_data/INPUTS", "INPUTS") if os.path.isdir(f)), "INPUTS")
-rd = lambda n: pd.read_csv(os.path.join(IN, n + ".csv"), dtype=str, keep_default_na=False)
-bkpf, bseg, lfa1, lfb1, lfbk = rd("BKPF"), rd("BSEG"), rd("LFA1"), rd("LFB1"), rd("LFBK")
-# Learning version: built and checked only on the WaterGlint practice data.
-# The fingerprints below are the five WaterGlint files as published on GitHub (line endings ignored).
-WATERGLINT = {"BKPF": "073f34bd717cafeb78b709ba62fae5f7ec0f43069f438abba94397792f452f35",
-            "BSEG": "51182df178bf47a263a548480ad75f3ef44464d9b4cc87c4296fbb4f7dd06af6",
-            "LFA1": "a0744f4d0e07343a08cd3362c6bf02281a328ba2d1b6200bcdb7c34710fe1f9d",
-            "LFB1": "a233f9e32f9abc4a3694d3c592d5d128451cfdad483b93fbadc414c6e7d8b05e",
-            "LFBK": "54953d3ab0d15896399abede3354bd95da9e1926df8bf5a799dbdea9bab74e61"}
-same = lambda n: hashlib.sha256(open(os.path.join(IN, n + ".csv"), "rb").read().replace(b"\r", b"")).hexdigest() == WATERGLINT[n]
-IS_WATERGLINT = all(same(n) for n in WATERGLINT)
-NOTICE = ("NOT VALIDATED FOR THESE FILES. This is the learning version of the Lab 1 test, built and checked only on the "
-          "WaterGlint practice data. It does not check your files, your settings or completeness, so its result on your own "
-          "SAP data is not validated and is not fit for an audit file. A work kit for your own SAP data is in preparation: "
-          "auditdatalab.com/lab1")
-if not IS_WATERGLINT:
-    print("=" * 100)
-    print(NOTICE)
-    print("=" * 100)
-print("Read    rows per file: " + ", ".join(f"{n} {len(d):,}" for n, d in zip(["BKPF", "BSEG", "LFA1", "LFB1", "LFBK"], [bkpf, bseg, lfa1, lfb1, lfbk])))
-bseg["WRBTR"] = bseg["WRBTR"].astype(float)
-bkpf["BLDAT"] = pd.to_datetime(bkpf["BLDAT"])
-K = ["BUKRS", "BELNR", "GJAHR"]
-
-# Step 1: vendor lines of invoice document types KR and RE
-v = bseg[bseg.KOART == "K"].merge(bkpf[K + ["BLART", "BLDAT", "CPUDT", "USNAM", "XBLNR", "WAERS", "STBLG"]], on=K)
-v = v[v.BLART.isin(["KR", "RE"])].copy()
-print("Step 1  vendor invoice lines (KR, RE):", len(v))
-STEPS.append((1, "Vendor invoice lines of document types KR and RE (the population)", len(v), "lines"))
-v1 = v.copy()
-
-# Naive test for comparison: exact match on company code, vendor, amount and reference as stored
-n = v.merge(v, on=["BUKRS", "LIFNR", "WRBTR", "WAERS", "XBLNR"])
-n = n[n.BELNR_x < n.BELNR_y]
-print("Naive   exact match pairs (vendor, amount, reference):", len(n))
-naive_keys = set(zip(n.BUKRS, n.BELNR_x, n.BELNR_y))
-
-# Step 2: drop reversed and reversal documents
-v = v[v.STBLG == ""]
-print("Step 2  after removing reversals:", len(v))
-STEPS.append((2, "After removing reversed and reversal documents", len(v), "lines"))
-# Step 3: drop credit notes
-v = v[v.SHKZG != "S"]
-print("Step 3  after removing credit notes:", len(v))
-STEPS.append((3, "After removing credit notes", len(v), "lines"))
-
-# Step 4: clean the reference; a reference without any digit (RENT, LEASE, blank) counts as empty
-def clean(x):
-    x = re.sub(r"[^0-9A-Z]", "", x.upper())
-    x = x.replace("O", "0").lstrip("0")
-    return x if re.search(r"\d", x) else ""
-v["REF"] = v.XBLNR.map(clean)
-print("Step 4  references cleaned:", len(v), "lines, of which without a usable reference:", int((v.REF == "").sum()))
-STEPS.append((4, "References cleaned; lines without a usable reference", int((v.REF == "").sum()), "lines"))
-
-# Step 5: supplier key, vendors linked by tax number or bank account (BANKS, BANKL, BANKN), transitive
-parent = {l: l for l in lfa1.LIFNR}
-def find(a):
-    while parent[a] != a:
-        parent[a] = parent[parent[a]]
-        a = parent[a]
-    return a
-def union(a, b):
-    ra, rb = find(a), find(b)
-    if ra != rb:
-        parent[max(ra, rb)] = min(ra, rb)
-lfbk["ACCOUNT"] = lfbk.BANKS + "|" + lfbk.BANKL + "|" + lfbk.BANKN
-for col, df in (("STCD1", lfa1), ("ACCOUNT", lfbk)):
-    for _, g in df[df[col] != ""].groupby(col):
-        ls = list(g.LIFNR)
-        for x in ls[1:]:
-            union(ls[0], x)
-v["SUPPLIER"] = v.LIFNR.map(find)
-STEPS.append((5, "Vendor accounts linked to another account of the same supplier (tax number or bank account)", sum(find(l) != l for l in lfa1.LIFNR), "accounts"))
-
-# Step 6: recurring charges. Same supplier, amount, currency and cleaned reference (empty counts too) in 3 or more
-# calendar months. Expected rhythm: one invoice per month. A month with two or more invoices is an exception.
-G = ["SUPPLIER", "WRBTR", "WAERS", "REF"]
-v["MONTH"] = v.BLDAT.dt.strftime("%Y%m")
-v["N_MONTHS"] = v.groupby(G).MONTH.transform("nunique")
-v["IN_MONTH"] = v.groupby(G + ["MONTH"]).BELNR.transform("size")
-v_all = v.copy()
-rec = v[v.N_MONTHS >= RECURRING_MONTHS].copy()
-v = v[v.N_MONTHS < RECURRING_MONTHS]
-rec["CHECK"] = rec.IN_MONTH.map(lambda n: "Cleared: one invoice in the month" if n == 1 else "Exception: posted twice in the month")
-ex = rec[rec.IN_MONTH > 1]
-rp = ex.merge(ex, on=G + ["MONTH"])
-rp = rp[(rp.BUKRS_x + rp.BELNR_x) < (rp.BUKRS_y + rp.BELNR_y)].copy()
-rp["TYPE"] = "Recurring charge posted twice"
-print(f"Step 6  recurring charges: {rec.groupby(G).ngroups} series with {len(rec)} invoices;"
-      f" {int((rec.IN_MONTH == 1).sum())} invoices in months with one invoice (cleared),"
-      f" {len(ex)} invoices in months posted twice = {len(rp)} pairs")
-STEPS.append((6, f"Regular monthly charges set aside ({rec.groupby(G).ngroups} series); kept only where posted twice in one month", len(rec), "invoices"))
-
-# Step 7: pairs with same supplier, amount, currency and cleaned reference (empty matches empty), invoice dates within WINDOW_DAYS
-p = v.merge(v, on=["SUPPLIER", "WRBTR", "WAERS", "REF"])
-p = p[(p.BUKRS_x + p.BELNR_x) < (p.BUKRS_y + p.BELNR_y)]
-p = p[(p.BLDAT_x - p.BLDAT_y).abs().dt.days <= WINDOW_DAYS].copy()
-p["TYPE"] = "Duplicate invoice"
-print("Step 7  remaining lines:", len(v), f"| duplicate pairs within {WINDOW_DAYS} days:", len(p), "+ recurring exceptions:", len(rp), "=", len(p) + len(rp))
-STEPS.append((7, f"Pairs with the same supplier, amount, currency and reference within {WINDOW_DAYS} days, plus monthly charges posted twice", len(p) + len(rp), "pairs"))
-p = pd.concat([p, rp.drop(columns=[c for c in rp.columns if c not in p.columns])], ignore_index=True)
-
-# Step 8: paid twice = both lines cleared by a payment document (KZ or ZP)
-pay = set(zip(bkpf.loc[bkpf.BLART.isin(["KZ", "ZP"]), "BUKRS"], bkpf.loc[bkpf.BLART.isin(["KZ", "ZP"]), "BELNR"]))
-p["PAID_X"] = [(b, a) in pay for b, a in zip(p.BUKRS_x, p.AUGBL_x)]
-p["PAID_Y"] = [(b, a) in pay for b, a in zip(p.BUKRS_y, p.AUGBL_y)]
-p["PAID_TWICE"] = p.PAID_X & p.PAID_Y
-p["CLEARED_BOTH"] = (p.AUGBL_x != "") & (p.AUGBL_y != "")
-p["IN_NAIVE"] = [(b, x, y) in naive_keys for b, x, y in zip(p.BUKRS_x, p.BELNR_x, p.BELNR_y)]
-paid = p[p.PAID_TWICE]
-print("Step 8  pairs paid twice:", len(paid), "| cleared both but not paid twice:", int((p.CLEARED_BOTH & ~p.PAID_TWICE).sum()))
-STEPS.append((8, "Pairs where both invoices were paid", len(paid), "pairs"))
-print("        paid pairs missed by the naive exact match:", int((~paid.IN_NAIVE).sum()))
-
-# money paid more than once: per paid duplicate group, (documents in group minus 1) times the amount
-docs = {}
-for _, r in paid.iterrows():
-    for s in ("x", "y"):
-        docs[(r["BUKRS_" + s], r["BELNR_" + s])] = (r.SUPPLIER, r.REF, r.WRBTR, r.WAERS)
-grp = pd.DataFrame([dict(k=k, g=g) for k, g in docs.items()])
-over = grp.groupby("g").size().reset_index(name="n")
-over["excess"] = (over.n - 1) * over.g.map(lambda t: t[2])
-for cur, sub in over.groupby(over.g.map(lambda t: t[3])):
-    print(f"        paid more than once: {cur} {sub.excess.sum():,.2f} in {len(sub)} groups "
-          f"(largest group has {sub.n.max()} invoices)")
-
-# Step 9: duplicate check flag
-act = lfb1[lfb1.SPERR == ""].merge(lfa1[["LIFNR", "SPERR", "LOEVM"]], on="LIFNR", suffixes=("", "_A"))
-act = act[(act.SPERR_A == "") & (act.LOEVM == "")]
-noflag = set(zip(act.loc[act.REPRF == "", "LIFNR"], act.loc[act.REPRF == "", "BUKRS"]))
-share = len(noflag) / len(act)
-inv = [((r.LIFNR_x, r.BUKRS_x) in noflag) or ((r.LIFNR_y, r.BUKRS_y) in noflag) for r in paid.itertuples()]
-STEPS.append((9, f"Active vendor records without SAP's duplicate check (LFB1 REPRF), of {len(act)}", len(noflag), "records"))
-print(f"Step 9  active vendor records without duplicate check flag: {len(noflag)} of {len(act)} = {share:.1%};"
-      f" paid pairs involving one: {sum(inv)}")
-
-# Output: one case per group of matching invoices (pairs linked through shared invoices)
-parent = {}
-def root(x):
-    while parent.setdefault(x, x) != x:
-        x = parent[x]
-    return x
-for r in p.itertuples():
-    parent[root((r.BUKRS_y, r.BELNR_y))] = root((r.BUKRS_x, r.BELNR_x))
-keys = sorted(parent)
-det = v_all.set_index(["BUKRS", "BELNR"]).loc[keys].reset_index()
-det["GROUP"] = [root(k) for k in keys]
-ctype = {}
-for r in p.itertuples():
-    ctype[root((r.BUKRS_x, r.BELNR_x))] = r.TYPE
-det["TYPE"] = det.GROUP.map(ctype)
-det = det.merge(lfa1[["LIFNR", "NAME1"]], on="LIFNR", how="left")
-det = det.merge(lfb1[["LIFNR", "BUKRS", "REPRF"]], on=["LIFNR", "BUKRS"], how="left")
-ptype = bkpf.set_index(["BUKRS", "BELNR"]).BLART.to_dict()
-det["PAYMENT_TYPE"] = [ptype.get((b, a), "") if a else "" for b, a in zip(det.BUKRS, det.AUGBL)]
-det["PAID"] = det.PAYMENT_TYPE.isin(["KZ", "ZP"])
-# what happened to each invoice: paid, cleared with a supplier credit note, blocked for payment or still open
-cn = bseg[bseg.KOART == "K"].merge(bkpf[K + ["BLART"]], on=K)
-cn = set(zip(cn[cn.BLART == "KG"].BUKRS, cn[cn.BLART == "KG"].AUGBL))
-def invoice_state(r):
-    if r.PAID: return "paid"
-    if r.AUGBL and (r.BUKRS, r.AUGBL) in cn: return "cleared with a supplier credit note, not paid"
-    if r.AUGBL: return f"cleared without payment ({r.PAYMENT_TYPE})"
-    if r.ZLSPR: return f"open, payment block {r.ZLSPR}"
-    return "open, not blocked"
-det["THIS_INVOICE"] = [invoice_state(r) for r in det.itertuples()]
-NOT_PAID = {1: ("still open and not blocked", "Block before the next payment run"),
-            2: ("on payment block", "Confirm, then reverse the copy before the block is lifted"),
-            3: ("cleared without payment", "Check what it was cleared with"),
-            4: ("already corrected with a credit note from the supplier", "")}
-def case_status(states):
-    if (states == "paid").sum() >= 2: return 0
-    rest = states[states != "paid"]
-    if (rest == "open, not blocked").any(): return 1
-    if rest.str.startswith("open, payment block").any(): return 2
-    if rest.str.startswith("cleared with a supplier credit note").all(): return 4
-    return 3
-status_text = lambda u: "Paid more than once" if u == 0 else "Posted twice, not paid twice: " + NOT_PAID[u][0] + (". " + NOT_PAID[u][1] if NOT_PAID[u][1] else "")
-status = {grp: case_status(g.THIS_INVOICE) for grp, g in det.groupby("GROUP")}
-cases = det.groupby("GROUP").agg(BUKRS=("BUKRS", "first"), VENDORS=("LIFNR", lambda x: ", ".join(sorted(set(x)))),
-                                  NAMES=("NAME1", lambda x: ", ".join(sorted(set(x)))), REFERENCE=("REF", "first"),
-                                  AMOUNT=("WRBTR", "first"), CURRENCY=("WAERS", "first"),
-                                  INVOICES=("BELNR", "size"), PAID=("PAID", "sum"), TYPE=("TYPE", "first")).reset_index()
-cases["EXCESS_PAID"] = (cases.PAID - 1).clip(lower=0) * cases.AMOUNT
-cases["URGENCY"] = cases.GROUP.map(status)
-cases["STATUS"] = cases.URGENCY.map(status_text)
-# paid cases first (largest overpayment first), then the cases posted twice but not paid twice (most urgent first)
-cases = cases.sort_values(["URGENCY", "EXCESS_PAID", "AMOUNT"], ascending=[True, False, False]).reset_index(drop=True)
-cases["CASE"] = cases.index + 1
-# supplier credit notes that refund a duplicate already paid twice: same supplier account, company code, amount and currency, dated after the invoices
-kg = bseg[(bseg.KOART == "K") & (bseg.SHKZG == "S")].merge(bkpf[K + ["BLART", "BLDAT", "WAERS"]], on=K)
-kg = kg[kg.BLART == "KG"]
-refund = {}
-for g in det[det.GROUP.isin(cases[cases.PAID >= 2].GROUP)].groupby("GROUP"):
-    grp, inv = g
-    hit = kg[kg.LIFNR.isin(inv.LIFNR) & (kg.BUKRS == inv.BUKRS.iloc[0]) & (kg.WRBTR == inv.WRBTR.iloc[0])
-             & (kg.WAERS == inv.WAERS.iloc[0]) & (kg.BLDAT > inv.BLDAT.max())]
-    if len(hit):
-        refund[grp] = hit.sort_values("BLDAT").BELNR.iloc[0]
-cases["REFUND_CREDIT_NOTE"] = cases.GROUP.map(refund).fillna("")
-cases["REFUNDED"] = [a if r else 0.0 for a, r in zip(cases.AMOUNT, cases.REFUND_CREDIT_NOTE)]
-det["CASE"] = det.GROUP.map(dict(zip(cases.GROUP, cases.CASE)))
-det = det.sort_values(["CASE", "BLDAT", "BELNR"])
-det["BLDAT"] = det.BLDAT.dt.date
-det["CPUDT"] = pd.to_datetime(det.CPUDT).dt.date
-summary = cases[["CASE", "TYPE", "STATUS", "BUKRS", "VENDORS", "NAMES", "REFERENCE", "AMOUNT", "CURRENCY", "INVOICES", "PAID", "EXCESS_PAID"]]
-details = det[["CASE", "TYPE", "BUKRS", "LIFNR", "NAME1", "BELNR", "BLART", "BLDAT", "CPUDT", "USNAM", "XBLNR", "REF",
-               "WRBTR", "WAERS", "AUGBL", "PAYMENT_TYPE", "REPRF"]].rename(columns={"REF": "XBLNR_CLEANED"})
-print(f"Output  {len(summary)} cases with {len(details)} invoices; excess paid "
-      + ", ".join(f"{c} {x:,.2f}" for c, x in summary.groupby("CURRENCY").EXCESS_PAID.sum().items()))
-
-# Reconciliation: every exact match pair of the naive test gets exactly one reason, so nothing disappears silently
-pk = lambda b1, x, b2, y: (b1 + x, b2 + y) if b1 + x < b2 + y else (b2 + y, b1 + x)
-final = {pk(r.BUKRS_x, r.BELNR_x, r.BUKRS_y, r.BELNR_y) for r in p.itertuples()}
-rec_keys = set(zip(rec.BUKRS, rec.BELNR))
-rec_ex = {pk(r.BUKRS_x, r.BELNR_x, r.BUKRS_y, r.BELNR_y) for r in rp.itertuples()}
-n1 = v1.merge(v1, on=["BUKRS", "LIFNR", "WRBTR", "WAERS", "XBLNR"])
-n1 = n1[n1.BELNR_x < n1.BELNR_y]
-def reason(r):
-    a, b = (r.BUKRS, r.BELNR_x), (r.BUKRS, r.BELNR_y)
-    k = pk(r.BUKRS, r.BELNR_x, r.BUKRS, r.BELNR_y)
-    if r.STBLG_x or r.STBLG_y:
-        return "Reversed or reversal document"
-    if r.SHKZG_x == "S" or r.SHKZG_y == "S":
-        return "Credit note"
-    if a in rec_keys and b in rec_keys:
-        return "Recurring charge posted twice in one month (exception)" if k in rec_ex else "Recurring charge, one invoice per month (cleared)"
-    if k in final:
-        return "Duplicate invoice"
-    return f"Invoice dates more than {WINDOW_DAYS} days apart"
-n1["REASON"] = [reason(r) for r in n1.itertuples()]
-order = ["Reversed or reversal document", "Credit note", "Recurring charge, one invoice per month (cleared)",
-         "Recurring charge posted twice in one month (exception)", f"Invoice dates more than {WINDOW_DAYS} days apart", "Duplicate invoice"]
-cnt = n1.REASON.value_counts()
-naive_found = {pk(r.BUKRS, r.BELNR_x, r.BUKRS, r.BELNR_y) for r in n1.itertuples()}
-missed = len(final - naive_found)
-recon = [("Exact match pairs (naive test: same company code, vendor, amount and reference as stored)", len(n1))]
-recon += [("  " + o, int(cnt.get(o, 0))) for o in order]
-recon += [("Duplicate pairs the exact match missed (reference typed differently, or a second vendor account)", missed),
-          ("Duplicate pairs reported (exceptions plus duplicates plus missed)", int(cnt.get(order[3], 0)) + int(cnt.get(order[5], 0)) + missed)]
-recon = pd.DataFrame(recon, columns=["LINE", "PAIRS"])
-assert sum(cnt.get(o, 0) for o in order) == len(n1) and recon.PAIRS.iloc[-1] == len(p)
-print("Reconciliation of the naive test:")
-for r in recon.itertuples():
-    print(f"        {r.PAIRS:>6,}  {r.LINE}")
-
-# Recurring sheet: one row per recurring charge, the evidence for clearing it
-rec = rec.merge(lfa1[["LIFNR", "NAME1"]], on="LIFNR", how="left")
-recur = rec.groupby(G).agg(BUKRS=("BUKRS", "first"), VENDORS=("LIFNR", lambda x: ", ".join(sorted(set(x)))),
-                           NAMES=("NAME1", lambda x: ", ".join(sorted(set(x)))), XBLNR=("XBLNR", "first"),
-                           FIRST_MONTH=("MONTH", "min"), LAST_MONTH=("MONTH", "max"), MONTHS=("MONTH", "nunique"),
-                           INVOICES=("BELNR", "size")).reset_index()
-recur["MONTHS_POSTED_TWICE"] = recur.INVOICES - recur.MONTHS
-for c in ("FIRST_MONTH", "LAST_MONTH"):
-    recur[c] = pd.to_datetime(recur[c] + "01", format="%Y%m%d").dt.strftime("%b %Y")
-recur["RESULT"] = recur.MONTHS_POSTED_TWICE.map(lambda n: "Cleared: one invoice per month" if n == 0 else "Exception: see Summary")
-recur = recur.sort_values(["MONTHS_POSTED_TWICE", "BUKRS", "VENDORS"], ascending=[False, True, True]).reset_index(drop=True)
-recur["CASE"] = recur.index + 1
-recur = recur[["CASE", "RESULT", "BUKRS", "VENDORS", "NAMES", "XBLNR", "REF", "WRBTR", "WAERS", "FIRST_MONTH", "LAST_MONTH",
-               "MONTHS", "INVOICES", "MONTHS_POSTED_TWICE"]].rename(columns={"REF": "XBLNR_CLEANED"})
-print(f"        recurring charges: {len(recur)}, of which cleared: {int((recur.MONTHS_POSTED_TWICE == 0).sum())}")
-
-# What SAP's own duplicate check would do with each case.
-# SAP's standard check (vendor flag LFB1 REPRF) looks for an earlier invoice with the same company code, vendor,
-# currency, invoice date and reference, typed exactly the same. Each later invoice of a case is compared with the first.
-tax = lfa1.set_index("LIFNR").STCD1.to_dict()
-fmt = lambda d: pd.Timestamp(d).strftime("%d %b %Y")
-flag = lambda x: "" if pd.isna(x) else x
-andlist = lambda xs: " and ".join(xs) if len(xs) < 3 else ", ".join(xs[:-1]) + " and " + xs[-1]
-def sap_view(g):
-    first, off, diff = g.iloc[0], False, {}
-    for r in g.iloc[1:].itertuples():
-        d = []
-        if flag(r.REPRF) == "" or flag(first.REPRF) == "":
-            off = True
-        if r.LIFNR != first.LIFNR:
-            d.append("vendor account")
-        if r.XBLNR != first.XBLNR:
-            d.append("reference")
-        if r.BLDAT != first.BLDAT:
-            d.append("invoice date")
-        diff[r.Index] = ", ".join(d) if d else "nothing: an exact copy"
-    why = []
-    accounts, refs, dates = list(dict.fromkeys(g.LIFNR)), list(dict.fromkeys(g.XBLNR)), list(dict.fromkeys(g.BLDAT))
-    if len(dates) > 1:
-        why.append("invoice date differs (" + andlist([fmt(x) for x in dates]) + ")")
-    if len(refs) > 1:
-        why.append("reference typed differently (" + andlist([f'"{x}"' for x in refs]) + ")")
-    if len(accounts) > 1:
-        link = "same tax number" if len({tax.get(x) for x in accounts}) == 1 and tax.get(accounts[0]) else "same bank account"
-        why.append(f"one supplier, {len(accounts)} vendor accounts ({andlist(accounts)}, {link})")
-    if off and not why:
-        text = "Check switched off. Otherwise an exact copy: SAP would have caught it."
-    elif not why:
-        text = "Check on and an exact copy: SAP warns at entry, but the warning was confirmed and the invoice posted."
-    elif off:
-        text = "Check switched off. Even with it on, SAP would miss it: " + "; ".join(why) + "."
-    else:
-        text = "Check on, but " + "; ".join(why) + "."
-    group = "Missed even with the check on" if why else ("Check switched off" if off else EXACT_ON)
-    return group, text.strip(), diff
-view = {}
-diffs = {}
-for case, g in det.groupby("CASE", sort=True):
-    grp, why, diff = sap_view(g)
-    view[case] = (grp, why)
-    diffs.update(diff)
-cases["SAP_CHECK"] = cases.CASE.map(lambda c: view[c][0])
-cases["WHY_SAP_DID_NOT_STOP_IT"] = cases.CASE.map(lambda c: view[c][1])
-cases["CHECK_ON"] = cases.CASE.map(lambda c: "off" if view[c][1].startswith("Check switched off") else "on")
-det["VENDOR_ERDAT"] = pd.to_datetime(det.LIFNR.map(lfa1.set_index("LIFNR").ERDAT)).dt.date
-det["DIFFERS_FROM_FIRST_INVOICE"] = [diffs.get(i, "first invoice of the case") for i in det.index]
-
-paid_cases = cases[cases.PAID >= 2]
-eur = lambda df: ", ".join(f"{c} {x:,.2f}" for c, x in df.groupby("CURRENCY").EXCESS_PAID.sum().items() if x > 0) or "nothing"
-print()
-print("FINDINGS")
-print(f"The test found {len(cases)} potential duplicate cases ({len(det)} invoices). {len(paid_cases)} were paid more than once: {eur(paid_cases)} too much.")
-print("SAP's own duplicate check compares company code, vendor, currency, invoice date and reference, typed exactly the same,")
-print("and only for vendors where the check is switched on (LFB1 REPRF). It stopped none of these cases:")
-for grp, label in (("Check switched off", "SAP would have caught them, but its check is switched off for these vendors"),
-                   (EXACT_ON, "exact copies at vendors with the check on: SAP warned, and the warning was confirmed"),
-                   ("Missed even with the check on", "slip through SAP's check even when it is switched on")):
-    sub = cases[cases.SAP_CHECK == grp]
-    if grp == EXACT_ON and not len(sub):
-        continue
-    print(f"  {len(sub):>3} cases, {eur(sub[sub.PAID >= 2])} paid more than once: {label}")
-on = cases[cases.SAP_CHECK == "Missed even with the check on"].WHY_SAP_DID_NOT_STOP_IT
-for key, label in (("invoice date differs", "the invoice date differs"), ("reference typed differently", "the reference is typed differently"),
-                   ("vendor accounts (", "the same supplier has two vendor accounts")):
-    print(f"        {int(on.str.contains(key, regex=False).sum()):>3} of them because {label}")
-print("        (a case can have more than one reason)")
-unpaid = cases[cases.URGENCY > 0]
-if len(unpaid):
-    print(f"The other {len(unpaid)} cases were posted twice but not paid twice:")
-    for u, n in unpaid.URGENCY.value_counts().sort_index().items():
-        print(f"  {n:>3} {NOT_PAID[u][0]}" + (f": {NOT_PAID[u][1][0].lower() + NOT_PAID[u][1][1:]}" if NOT_PAID[u][1] else ""))
-cred = cases[cases.REFUNDED > 0]
-if len(cred):
-    rest = ", ".join(f"{c} {x:,.2f}" for c, x in (paid_cases.groupby("CURRENCY").EXCESS_PAID.sum()
-                                                  .sub(cred.groupby("CURRENCY").REFUNDED.sum(), fill_value=0)).items() if x > 0)
-    print(f"Of the money paid more than once, the suppliers have already credited {len(cred)} cases with a credit note: "
-          + ", ".join(f"{c} {x:,.2f}" for c, x in cred.groupby("CURRENCY").REFUNDED.sum().items()) + f". Still to recover: {rest}.")
-print("All cases are potential duplicates: confirm each one with accounts payable before you report it.")
-
-# WaterGlint only: compare each case with the answer key, as a reviewer would after talking to accounts payable
-KEY_FILE = os.path.join(IN, "..", "ANSWER_KEY", "answer_key.csv")
-answer = {}
-if IS_WATERGLINT and os.path.exists(KEY_FILE):
-    ak = pd.read_csv(KEY_FILE, dtype=str, keep_default_na=False)
-    ak = ak[(ak.TEST == "A01_DUPLICATE_INVOICE") & ak.VERDICT.isin(["REAL", "LOOK_ALIKE"])]
-    answer = {(b, n): ("Real duplicate" if v == "REAL" else "Look alike, " + d[0].lower() + d[1:])
-              for b, n, v, d in zip(ak.BUKRS, ak.BELNR, ak.VERDICT, ak.DETAIL)}
-det["ANSWER_KEY"] = [answer.get((b, n), "") for b, n in zip(det.BUKRS, det.BELNR)]
-case_key = det.groupby("CASE").ANSWER_KEY.agg(lambda x: "Real duplicate" if (x == "Real duplicate").any()
-                                                  else (x.iloc[0].split(":")[0] if x.iloc[0] else ""))
-cases["ANSWER_KEY"] = cases.CASE.map(case_key).fillna("")
-if answer:
-    real = cases[cases.ANSWER_KEY == "Real duplicate"]
-    print()
-    print(f"REVIEW AGAINST THE ANSWER KEY (WaterGlint only): {len(real)} of {len(cases)} cases are real duplicates, "
-          f"{eur(real[real.PAID >= 2])} paid more than once. The other {len(cases) - len(real)} are look alikes that a reviewer "
-          "clears: column ANSWER KEY says why.")
-if not IS_WATERGLINT:
-    print()
-    print(NOTICE)
-
-cases = cases.sort_values("CASE")
-summary = cases[["CASE"] + (["ANSWER_KEY"] if answer else []) + ["WHY_SAP_DID_NOT_STOP_IT", "CHECK_ON", "NAMES", "EXCESS_PAID", "STATUS", "REFUNDED", "REFUND_CREDIT_NOTE", "AMOUNT", "CURRENCY", "VENDORS", "BUKRS", "INVOICES", "PAID", "TYPE"]].rename(columns={
-    "SAP_CHECK": "SAP STANDARD CHECK", "CHECK_ON": "SAP CHECK FOR THIS VENDOR", "WHY_SAP_DID_NOT_STOP_IT": "WHY SAP DID NOT STOP IT", "NAMES": "SUPPLIER", "VENDORS": "VENDOR ACCOUNTS (LIFNR)",
-    "ANSWER_KEY": "ANSWER KEY", "STATUS": "PAYMENT STATUS", "REFUNDED": "CREDITED BY THE SUPPLIER", "REFUND_CREDIT_NOTE": "SUPPLIER CREDIT NOTE (BELNR)", "BUKRS": "COMPANY CODE", "AMOUNT": "AMOUNT", "INVOICES": "INVOICES", "PAID": "INVOICES PAID", "EXCESS_PAID": "PAID MORE THAN ONCE"})
-details = det[["CASE", "ANSWER_KEY", "DIFFERS_FROM_FIRST_INVOICE", "BUKRS", "LIFNR", "NAME1", "REPRF", "BELNR",
-    "BLART", "BLDAT", "XBLNR", "WRBTR", "WAERS", "THIS_INVOICE", "ZLSPR", "AUGBL", "PAYMENT_TYPE", "CPUDT", "USNAM", "VENDOR_ERDAT"]].rename(columns={
-    "VENDOR_ERDAT": "VENDOR CREATED ON (ERDAT)", "ANSWER_KEY": "ANSWER KEY",
-    "THIS_INVOICE": "THIS INVOICE", "ZLSPR": "PAYMENT BLOCK (ZLSPR)",
-    "DIFFERS_FROM_FIRST_INVOICE": "DIFFERS FROM THE FIRST INVOICE", "BUKRS": "COMPANY CODE (BUKRS)",
-    "LIFNR": "VENDOR (LIFNR)", "NAME1": "NAME", "REPRF": "DUPLICATE CHECK (REPRF)", "BELNR": "DOCUMENT (BELNR)", "BLART": "TYPE (BLART)",
-    "BLDAT": "INVOICE DATE (BLDAT)", "XBLNR": "REFERENCE (XBLNR)", "WRBTR": "AMOUNT (WRBTR)", "WAERS": "CURRENCY (WAERS)",
-    "AUGBL": "CLEARING DOCUMENT (AUGBL)", "PAYMENT_TYPE": "CLEARING TYPE", "CPUDT": "ENTERED ON (CPUDT)", "USNAM": "ENTERED BY (USNAM)"})
-details["DUPLICATE CHECK (REPRF)"] = details["DUPLICATE CHECK (REPRF)"].map(lambda x: "off" if flag(x) == "" else "on")
-details = details[["CASE"] + (["ANSWER KEY"] if answer else []) + ["NAME", "COMPANY CODE (BUKRS)", "VENDOR (LIFNR)", "CURRENCY (WAERS)", "INVOICE DATE (BLDAT)", "REFERENCE (XBLNR)",
-                   "AMOUNT (WRBTR)", "DUPLICATE CHECK (REPRF)", "DIFFERS FROM THE FIRST INVOICE", "THIS INVOICE", "PAYMENT BLOCK (ZLSPR)", "DOCUMENT (BELNR)", "TYPE (BLART)",
-                   "CLEARING DOCUMENT (AUGBL)", "CLEARING TYPE", "ENTERED ON (CPUDT)", "ENTERED BY (USNAM)", "VENDOR CREATED ON (ERDAT)"]]
-order = {c: i for i, c in enumerate(summary.CASE)}
-details = details.sort_values(["CASE"], key=lambda s: s.map(order), kind="stable")
-
-from openpyxl.styles import PatternFill, Font, Alignment
+INVOICES, PAYMENTS, CREDIT_NOTES = ["KR", "RE"], ["KZ", "ZP"], ["KG"]   # document types (BKPF BLART)
 OUT = "lab1_duplicate_invoices.xlsx"
-with pd.ExcelWriter(OUT, engine="openpyxl") as xl:
-    summary.to_excel(xl, sheet_name="Summary", index=False)
-    details.to_excel(xl, sheet_name="Details", index=False)
-    shade = PatternFill("solid", start_color="F3E6DF")
-    for name, df in (("Summary", summary), ("Details", details)):
+STARTED = datetime.now()
+STEPS = []
+
+
+def step(label, count, unit):
+    STEPS.append((label, count, unit))
+    print(f"  {label}: {count if isinstance(count, str) else format(count, ',')} {unit}".rstrip())
+
+
+# ------------------------------------------------------------------ read the tables
+IN = sys.argv[1] if len(sys.argv) > 1 else next((f for f in ("waterglint_practice_data/INPUTS", "INPUTS") if os.path.isdir(f)), "INPUTS")
+LINE_FIELDS = "BUKRS BELNR GJAHR LIFNR BLART BLDAT CPUDT XBLNR WAERS SHKZG WRBTR DMBE2 SGTXT ZLSPR AUGBL AUGDT"
+FIELDS = {"BSIK": LINE_FIELDS, "BSAK": LINE_FIELDS, "BKPF": "BUKRS BELNR GJAHR BLART USNAM STBLG",
+          "LFA1": "LIFNR NAME1 STCD1 ERDAT SPERR LOEVM", "LFB1": "LIFNR BUKRS REPRF SPERR",
+          "LFBK": "LIFNR BANKS BANKL BANKN", "T000": "MWAER"}
+TABLES = list(FIELDS)
+path = lambda name: os.path.join(IN, name + ".csv")
+
+
+def read(name):
+    if not os.path.exists(path(name)):
+        sys.exit(f"Stopped: {path(name)} is missing.")
+    table = pd.read_csv(path(name), dtype=str, keep_default_na=False)
+    missing = [f for f in FIELDS[name].split() if f not in table.columns]
+    if missing:
+        sys.exit(f"Stopped: {name}.csv has no column {', '.join(missing)}. This learning version reads the practice files only. "
+                 "For SAP exports in other formats there is the Lab 1 Runner: auditdatalab.com/lab1-runner")
+    return table
+
+
+bsik, bsak, bkpf, lfa1, lfb1, lfbk, t000 = (read(t) for t in TABLES)
+fingerprint = lambda name: hashlib.sha256(open(path(name), "rb").read().replace(b"\r", b"")).hexdigest()
+
+# This version is checked only on the published practice files, so it compares their fingerprints first
+PRACTICE_FILES = {
+    "BSIK": "e369164f6007c1daa2380287569d00d801638ae004fb7607679f518f8e7f914b",
+    "BSAK": "f0fed192c6766045b5ef6613fde89012256db98f0c79d73733bc3cda03616de1",
+    "BKPF": "073f34bd717cafeb78b709ba62fae5f7ec0f43069f438abba94397792f452f35",
+    "LFA1": "a0744f4d0e07343a08cd3362c6bf02281a328ba2d1b6200bcdb7c34710fe1f9d",
+    "LFB1": "a233f9e32f9abc4a3694d3c592d5d128451cfdad483b93fbadc414c6e7d8b05e",
+    "LFBK": "54953d3ab0d15896399abede3354bd95da9e1926df8bf5a799dbdea9bab74e61",
+    "T000": "8b6602757a4a5fa157a9b7d990a3bb2907d3bf4e5c36eb43d4a0af8ba18f09d4",
+}
+IS_PRACTICE_DATA = all(fingerprint(t) == PRACTICE_FILES[t] for t in TABLES)
+NOTICE = ("NOT VALIDATED FOR THESE FILES. This is the learning version of the Lab 1 test, checked only on the WaterGlint practice data. "
+          "It does not check your files, your settings or completeness, so its result on other files is not validated and is not fit "
+          "for an audit file. For your own SAP data there is the Lab 1 Runner: auditdatalab.com/lab1-runner")
+print("Audit Data Lab | Lab 1: Duplicate vendor invoices | learning version")
+print(f"Run on {STARTED:%d %b %Y %H:%M} | Python {platform.python_version()} | pandas {pd.__version__}")
+if not IS_PRACTICE_DATA:
+    print(NOTICE)
+print("Rows read: " + ", ".join(f"{t} {len(d):,}" for t, d in zip(TABLES, (bsik, bsak, bkpf, lfa1, lfb1, lfbk, t000))))
+print()
+print("The test")
+
+# Step 1: open (BSIK) and cleared (BSAK) vendor lines, with the document header (BKPF) next to each line
+KEY = ["BUKRS", "GJAHR", "BELNR"]
+lines = pd.concat([bsik, bsak], ignore_index=True).merge(bkpf[KEY + ["USNAM", "STBLG"]], on=KEY, how="left")
+for c in ("BLDAT", "CPUDT"):
+    lines[c] = pd.to_datetime(lines[c])
+for c in ("WRBTR", "DMBE2"):
+    lines[c] = lines[c].astype(float)
+# WRBTR is the amount as invoiced, DMBE2 the same amount in the group currency
+GROUP = t000.MWAER.iloc[0]
+lines["GROUP_AMOUNT"] = lines.WRBTR.where(lines.WAERS == GROUP, lines.DMBE2).round(2)
+lines["DOC"] = lines.BUKRS + "|" + lines.GJAHR + "|" + lines.BELNR
+population = v = lines[lines.BLART.isin(INVOICES)]
+step("Step 1  vendor invoice lines in the period (KR, RE)", len(v), "lines")
+
+# Steps 2 and 3: leave out reversals and credit notes
+reversals = int((v.STBLG != "").sum())
+v = v[v.STBLG == ""]
+step("Step 2  reversed and reversal documents removed", reversals, "lines")
+credit_lines = int((v.SHKZG == "S").sum())
+v = v[v.SHKZG != "S"].copy()
+step("Step 3  credit notes removed", credit_lines, "lines")
+tested = len(v)
+step("vendor invoice lines tested in the period", tested, "lines")
+
+
+# Step 4: adjust the reference: capitals, letters and digits only, letter O read as zero, no leading zeros
+def adjust(reference):
+    return "".join(c for c in reference.upper() if c.isalnum()).replace("O", "0").lstrip("0")
+
+
+v["REF"] = v.XBLNR.map(adjust)
+step("Step 4  invoice lines with an empty reference", int((v.REF == "").sum()), "lines")
+
+# Step 5: one supplier for vendor accounts that share a tax number or a bank account
+supplier = {l: l for l in lfa1.LIFNR}
+
+
+def find(account):
+    while supplier[account] != account:
+        account = supplier[account]
+    return account
+
+
+lfbk["ACCOUNT"] = lfbk.BANKS + "|" + lfbk.BANKL + "|" + lfbk.BANKN
+for shared in (lfa1[lfa1.STCD1 != ""].groupby("STCD1").LIFNR, lfbk[lfbk.BANKN != ""].groupby("ACCOUNT").LIFNR):
+    for _, accounts in shared:
+        for other in list(accounts)[1:]:
+            a, b = find(accounts.iloc[0]), find(other)
+            supplier[max(a, b)] = min(a, b)
+v["SUPPLIER"] = v.LIFNR.map(find)
+size = pd.Series([find(l) for l in supplier]).value_counts()
+step("Step 5  vendor accounts that share a tax number or bank account with another account",
+     sum(size[find(l)] > 1 for l in set(v.LIFNR)), "accounts")
+
+# Step 6: recurring charges: same supplier, amount, currency and reference in 3 or more months.
+# One invoice a month is expected, so only a month with two of them counts.
+SAME = ["SUPPLIER", "WRBTR", "WAERS", "REF"]
+v["MONTH"] = v.BLDAT.dt.strftime("%Y%m")
+v["RECURRING"] = v.groupby(SAME).MONTH.transform("nunique") >= RECURRING_MONTHS
+charges = v[v.RECURRING]
+once = v[~v.RECURRING]
+
+
+def pairs(left, on):
+    p = left.merge(left, on=on)
+    return p[p.DOC_x < p.DOC_y].copy()
+
+
+p_recurring = pairs(charges, SAME + ["MONTH"]).assign(HOW="recurring")
+step(f"Step 6  recurring charges (same amount and reference in {RECURRING_MONTHS} or more months)", charges.groupby(SAME).ngroups, "series")
+step("invoice lines in those series", len(charges), "lines")
+step("posted twice in one month (exceptions)", len(p_recurring), "pairs")
+
+
+# Step 7: compare every two invoices with the same supplier, amount and currency, dates at most WINDOW_DAYS apart
+def compare(a, b, days):
+    """How two adjusted references match, or None."""
+    if a == b:
+        return "same"
+    if min(len(a), len(b)) >= MIN_LENGTH:
+        if len(a) != len(b) and (a in b or b in a):
+            return "contained"                      # INV-67677 and INV-67677K
+        differ = [i for i in range(min(len(a), len(b))) if a[i] != b[i]]
+        if days and len(a) == len(b) and len(differ) == 2 and differ[1] == differ[0] + 1 \
+                and a[differ[0]] == b[differ[1]] and a[differ[1]] == b[differ[0]]:
+            return "swapped"                        # 25196 and 25169
+    digits_a, digits_b = re.sub(r"\D", "", a), re.sub(r"\D", "", b)
+    if days == 0 and digits_a == digits_b and len(digits_a) >= MIN_LENGTH:
+        return "digits"                             # the same number behind other letters
+    return None
+
+
+p = pairs(once, ["SUPPLIER", "WRBTR", "WAERS"])
+p["DAYS"] = (p.BLDAT_x - p.BLDAT_y).abs().dt.days
+p = p[p.DAYS <= WINDOW_DAYS]
+p["HOW"] = [compare(a, b, d) for a, b, d in zip(p.REF_x, p.REF_y, p.DAYS)]
+p = p[p.HOW.notna()]
+count = p.HOW.value_counts()
+step(f"Step 7  same reference within {WINDOW_DAYS} days", int(count.get("same", 0)), "pairs")
+step(f"Step 7b near reference, one reference in the other within {WINDOW_DAYS} days", int(count.get("contained", 0)), "pairs")
+step(f"Step 7b near reference, 2 characters swapped 1 to {WINDOW_DAYS} days apart", int(count.get("swapped", 0)), "pairs")
+step("Step 7c same date, same digits in the reference", int(count.get("digits", 0)), "pairs")
+p = pd.concat([p, p_recurring], ignore_index=True)
+p["PAIR_AMOUNT"] = p[["GROUP_AMOUNT_x", "GROUP_AMOUNT_y"]].max(axis=1)
+small = p[p.PAIR_AMOUNT < MIN_AMOUNT]
+p = p[p.PAIR_AMOUNT >= MIN_AMOUNT]
+step(f"Step 7d pairs below the amount threshold ({GROUP} {MIN_AMOUNT:,.2f}), left out", len(small), "pairs")
+
+# Step 8: what cleared each invoice. Paid means cleared by a payment document (KZ or ZP).
+# The practice data holds one fiscal year, so company code and number find the clearing document.
+doc_type = dict(zip(zip(bkpf.BUKRS, bkpf.BELNR), bkpf.BLART))
+v["CLEARED_BY"] = [doc_type.get(k, "") for k in zip(v.BUKRS, v.AUGBL)]
+v["PAID"] = v.CLEARED_BY.isin(PAYMENTS)
+paid = dict(zip(v.DOC, v.PAID))
+step("Step 8  both invoices paid", sum(paid[x] and paid[y] for x, y in zip(p.DOC_x, p.DOC_y)), "pairs")
+
+# Step 9: how many active vendor records have SAP's duplicate check switched off (LFB1 REPRF)
+active = lfb1.merge(lfa1[["LIFNR", "SPERR", "LOEVM"]], on="LIFNR", suffixes=("", "_ALL"))
+active = active[(active.SPERR == "") & (active.SPERR_ALL == "") & (active.LOEVM == "")]
+no_check = int((active.REPRF == "").sum())
+step("Step 9  active vendor records without the duplicate check flag (LFB1 REPRF)",
+     f"{no_check:,} of {len(active):,} = {no_check / len(active):.1%}", "")
+
+# ------------------------------------------------------------------ cases: invoices linked by shared pairs
+case_of = {}
+
+
+def root(doc):
+    while case_of.setdefault(doc, doc) != doc:
+        doc = case_of[doc]
+    return doc
+
+
+how = {}
+for x, y in zip(p.DOC_x, p.DOC_y):
+    case_of[root(y)] = root(x)
+for x, h in zip(p.DOC_x, p.HOW):
+    how.setdefault(root(x), set()).add(h)
+det = v[v.DOC.isin(set(p.DOC_x) | set(p.DOC_y))].copy()
+det["GROUP"] = det.DOC.map(root)
+names, tax = lfa1.set_index("LIFNR").NAME1, lfa1.set_index("LIFNR").STCD1
+det["NAME"] = det.LIFNR.map(names)
+det["CREATED"] = pd.to_datetime(det.LIFNR.map(lfa1.set_index("LIFNR").ERDAT))
+det["CHECK"] = ["on" if f else "off" for f in pd.MultiIndex.from_frame(det[["LIFNR", "BUKRS"]]).map(
+    lfb1.set_index(["LIFNR", "BUKRS"]).REPRF.to_dict().get)]
+by_credit_note = set(zip(*(lines[lines.BLART.isin(CREDIT_NOTES) & (lines.AUGBL != "")][c] for c in ("BUKRS", "AUGBL", "AUGDT"))))
+
+
+def state(r):
+    if r.PAID:
+        return "paid"
+    if r.AUGBL and (r.BUKRS, r.AUGBL, r.AUGDT) in by_credit_note:
+        return "cleared with a supplier credit note, not paid"
+    if r.AUGBL:
+        return f"cleared without payment ({r.CLEARED_BY})"
+    return f"open, payment block {r.ZLSPR}" if r.ZLSPR else "open, not blocked"
+
+
+det["STATE"] = [state(r) for r in det.itertuples()]
+det = det.sort_values(["DOC"])
+
+STATUS = ["Paid more than once",
+          "Posted twice, not paid twice: still open and not blocked. Block before the next payment run",
+          "Posted twice, not paid twice: on payment block. Confirm, then reverse the copy before the block is lifted",
+          "Posted twice, not paid twice: cleared without payment. Check what it was cleared with",
+          "Posted twice, not paid twice: already corrected with a credit note from the supplier"]
+credits = lines[lines.BLART.isin(CREDIT_NOTES) & (lines.SHKZG == "S")]
+rows = []
+for group, g in det.groupby("GROUP"):
+    n_paid, amount, amount_group = int(g.PAID.sum()), g.WRBTR.iloc[0], g.GROUP_AMOUNT.max()
+    rest = g.STATE[~g.PAID]
+    if n_paid >= 2:
+        urgency = 0
+    elif (rest == "open, not blocked").any():
+        urgency = 1
+    elif rest.str.startswith("open, payment block").any():
+        urgency = 2
+    else:
+        urgency = 4 if rest.str.startswith("cleared with a supplier credit note").all() else 3
+    # money paid more than once: everything paid less the one invoice that was due
+    paid_lines = g[g.PAID]
+    excess = round(paid_lines.WRBTR.sum() - paid_lines.WRBTR.max(), 2) if n_paid > 1 else 0.0
+    excess_group = round(paid_lines.GROUP_AMOUNT.sum() - paid_lines.GROUP_AMOUNT.max(), 2) if n_paid > 1 else 0.0
+    # did the supplier already give the money back with a later credit note of the same amount?
+    back = credits[credits.LIFNR.isin(g.LIFNR) & (credits.BUKRS == g.BUKRS.iloc[0]) & (credits.WRBTR == amount)
+                   & (credits.WAERS == g.WAERS.iloc[0]) & (credits.BLDAT > g.BLDAT.max())] if urgency == 0 else credits[:0]
+    credited = amount if len(back) else 0.0
+    rows.append(dict(GROUP=group, URGENCY=urgency, NEAR=not how[group] & {"same", "recurring"}, STATUS=STATUS[urgency],
+                     SUPPLIER=", ".join(sorted(set(g.NAME))), VENDORS=", ".join(sorted(set(g.LIFNR))), BUKRS=g.BUKRS.iloc[0],
+                     WAERS=g.WAERS.iloc[0], AMOUNT=amount, AMOUNT_GROUP=amount_group, EXCESS=excess, EXCESS_GROUP=excess_group,
+                     CREDITED=credited, CREDITED_GROUP=round(credited * amount_group / amount, 2), INVOICES=len(g), PAID=n_paid))
+# paid more than once first; in each part the same references before the near ones, then the largest amount
+cases = pd.DataFrame(rows).sort_values(["URGENCY", "NEAR", "EXCESS_GROUP", "AMOUNT_GROUP"], ascending=[True, True, False, False])
+cases["CASE"] = range(1, len(cases) + 1)
+det["CASE"] = det.GROUP.map(cases.set_index("GROUP").CASE)
+det = det.sort_values(["CASE", "BLDAT", "BELNR", "GJAHR", "BUKRS"])
+
+# ------------------------------------------------------------------ why SAP did not stop it
+# SAP's check compares company code, vendor, currency, invoice date and reference, typed exactly the same.
+joined = lambda xs: " and ".join(xs) if len(xs) < 3 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def why_sap_missed_it(g):
+    unique = lambda c: list(dict.fromkeys(g[c]))
+    dates, refs, accounts = unique("BLDAT"), unique("XBLNR"), unique("LIFNR")
+    why = []
+    if len(dates) > 1:
+        why.append(f"invoice date differs ({joined([f'{d:%d %b %Y}' for d in dates])})")
+    if len(refs) > 1:
+        quoted = [f'"{r}"' for r in refs]
+        why.append(f"reference typed differently ({joined(quoted)})")
+    if len(accounts) > 1:
+        link = "same tax number" if tax[accounts[0]] and len({tax[a] for a in accounts}) == 1 else "same bank account"
+        why.append(f"one supplier, {len(accounts)} vendor accounts ({joined(accounts)}, {link})")
+    off = (g.CHECK == "off").any()
+    if off and not why:
+        return "Check switched off", "Check switched off. Otherwise an exact copy: SAP would have caught it."
+    if off:
+        return "Missed even with the check on", "Check switched off. Even with it on, SAP would miss it: " + "; ".join(why) + "."
+    if why:
+        return "Missed even with the check on", "Check on, but " + "; ".join(why) + "."
+    return "Check on, exact copy posted", ("Check on and an exact copy. SAP's standard check normally warns in this case, "
+                                           "so the warning was most likely confirmed when the second invoice was posted.")
+
+
+def differs(first, r):
+    d = [t for t, c in (("vendor account", "LIFNR"), ("reference", "XBLNR"), ("invoice date", "BLDAT")) if getattr(first, c) != getattr(r, c)]
+    return ", ".join(d) if d else "nothing: an exact copy"
+
+
+sap, differ = {}, []
+for case, g in det.groupby("CASE"):
+    sap[case] = why_sap_missed_it(g)
+    invoices = list(g.itertuples())
+    differ += ["first invoice of the case"] + [differs(invoices[0], r) for r in invoices[1:]]
+det["DIFFERS"] = differ
+cases["SAP_CHECK"] = cases.CASE.map(lambda c: sap[c][0])
+cases["WHY"] = cases.CASE.map(lambda c: sap[c][1])
+
+# ------------------------------------------------------------------ the answer key (practice data only)
+key_file = os.path.join(IN, "..", "ANSWER_KEY", "answer_key.csv")
+KEYED = IS_PRACTICE_DATA and os.path.exists(key_file)
+if KEYED:
+    k = pd.read_csv(key_file, dtype=str, keep_default_na=False)
+    k = k[(k.TEST == "A01_DUPLICATE_INVOICE") & k.VERDICT.isin(["REAL", "LOOK_ALIKE"])]
+    answer = {(b, n): "Real duplicate" if verdict == "REAL" else "Look alike, " + detail[0].lower() + detail[1:]
+              for b, n, verdict, detail in zip(k.BUKRS, k.BELNR, k.VERDICT, k.DETAIL)}
+    det["ANSWER"] = [answer.get(x, "") for x in zip(det.BUKRS, det.BELNR)]
+    cases["ANSWER"] = cases.CASE.map(det.groupby("CASE").ANSWER.agg(
+        lambda a: "Real duplicate" if (a == "Real duplicate").any() else a.iloc[0].split(":")[0]))
+
+# ------------------------------------------------------------------ findings
+
+
+def money_text(df, c):
+    posted = [(cur, x) for cur, x in df.groupby("WAERS")[c].sum().items() if x > 0]
+    if not posted:
+        return "nothing"
+    total = f"{GROUP} {df[c + '_GROUP'].sum():,.2f}"
+    return total if [cur for cur, _ in posted] == [GROUP] else total + " (as posted: " + ", ".join(f"{cur} {x:,.2f}" for cur, x in posted) + ")"
+
+
+twice = cases[cases.URGENCY == 0]
+print()
+print("FINDINGS (potential, until confirmed with the control owner)")
+print(f"  {len(cases)} potential duplicate cases ({len(det)} invoices). {len(twice)} paid more than once: {money_text(twice, 'EXCESS')}.")
+SAP_RESULT = (("Check switched off", "exact copies at vendors where SAP's duplicate check is switched off"),
+              ("Check on, exact copy posted", "exact copies at vendors with the check on: the warning was most likely confirmed"),
+              ("Missed even with the check on", "would slip through SAP's check even when it is switched on"))
+for name, text in SAP_RESULT:
+    print(f"  {int((cases.SAP_CHECK == name).sum()):>4} cases {text}")
+print(f"  Suppliers already credited {int((cases.CREDITED > 0).sum())} cases: {money_text(cases, 'CREDITED')}.")
+if KEYED:
+    n_real = int((cases.ANSWER == "Real duplicate").sum())
+    print(f"  Answer key of the practice data: {n_real} cases are real duplicates, {len(cases) - n_real} are look alikes.")
+
+# ------------------------------------------------------------------ the Excel file
+cases["ON"] = ["off" if w.startswith("Check switched off") else "on" for w in cases.WHY]
+SUMMARY = {"CASE": "CASE", "ANSWER": "ANSWER KEY", "WHY": "WHY SAP DID NOT STOP IT", "ON": "SAP CHECK FOR THIS VENDOR", "SUPPLIER": "SUPPLIER",
+           "EXCESS_GROUP": f"PAID MORE THAN ONCE ({GROUP})", "EXCESS": "PAID MORE THAN ONCE", "STATUS": "PAYMENT STATUS",
+           "CREDITED_GROUP": f"CREDITED BY THE SUPPLIER ({GROUP})", "CREDITED": "CREDITED BY THE SUPPLIER", "AMOUNT": "AMOUNT",
+           "WAERS": "CURRENCY", "VENDORS": "VENDOR ACCOUNTS (LIFNR)", "BUKRS": "COMPANY CODE", "INVOICES": "INVOICES", "PAID": "INVOICES PAID"}
+DETAILS = {"CASE": "CASE", "ANSWER": "ANSWER KEY", "NAME": "NAME", "BUKRS": "COMPANY CODE (BUKRS)", "LIFNR": "VENDOR (LIFNR)", "WAERS": "CURRENCY (WAERS)",
+           "BLDAT": "INVOICE DATE (BLDAT)", "XBLNR": "REFERENCE (XBLNR)", "WRBTR": "AMOUNT (WRBTR)", "SGTXT": "TEXT (SGTXT)", "CHECK": "DUPLICATE CHECK (REPRF)",
+           "DIFFERS": "DIFFERS FROM THE FIRST INVOICE", "STATE": "THIS INVOICE", "ZLSPR": "PAYMENT BLOCK (ZLSPR)", "BELNR": "DOCUMENT (BELNR)",
+           "BLART": "TYPE (BLART)", "AUGBL": "CLEARING DOCUMENT (AUGBL)", "CLEARED_BY": "CLEARING TYPE", "CPUDT": "ENTERED ON (CPUDT)",
+           "USNAM": "ENTERED BY (USNAM)", "CREATED": "VENDOR CREATED ON (ERDAT)"}
+summary, details = (d[[c for c in names if c in d.columns]].rename(columns=names) for d, names in ((cases, SUMMARY), (det, DETAILS)))
+sha = lambda file: hashlib.sha256(open(file, "rb").read()).hexdigest()
+script = os.path.abspath(__file__)
+log = [("RUN", "", "", ""), ("", "Test", "Lab 1: Duplicate vendor invoices, learning version", ""), ("", "Script", os.path.basename(script), sha(script)),
+       ("", "Run on", f"{STARTED:%d %b %Y %H:%M}", ""), ("", "Software", f"Python {platform.python_version()}, pandas {pd.__version__}", ""),
+       ("", "Settings", f"Window {WINDOW_DAYS} days, recurring from {RECURRING_MONTHS} months, smallest amount {GROUP} {MIN_AMOUNT}", ""),
+       ("INPUT FILES", "FILE", "ROWS READ", "SHA256 FINGERPRINT")]
+log += [("", t + ".csv", len(d), sha(path(t))) for t, d in zip(TABLES, (bsik, bsak, bkpf, lfa1, lfb1, lfbk, t000))]
+log += [("STEPS", "WHAT THE TEST DID", "COUNT", "UNIT")] + [("", *s) for s in STEPS]
+log += [("RESULT", "FIGURE", "VALUE", "UNIT"), ("", "Potential duplicate cases", len(cases), "cases"), ("", "Invoices in these cases", len(det), "invoices"),
+        ("", "Cases paid more than once", len(twice), "cases"), ("", "Paid more than once", round(float(cases.EXCESS_GROUP.sum()), 2), GROUP),
+        ("", "Already credited by the suppliers", round(float(cases.CREDITED_GROUP.sum()), 2), GROUP)]
+log += [("", "Cases: " + text, int((cases.SAP_CHECK == name).sum()), "cases") for name, text in SAP_RESULT]
+
+ORANGE, SHADE = PatternFill("solid", start_color="C4613A"), PatternFill("solid", start_color="F3E6DF")
+WIDTHS = {"CASE": 7, "WHY SAP DID NOT STOP IT": 60, "ANSWER KEY": 32, "SUPPLIER": 30, "PAYMENT STATUS": 34, "NAME": 30, "TEXT (SGTXT)": 40,
+          "DIFFERS FROM THE FIRST INVOICE": 26, "THIS INVOICE": 26, "REFERENCE (XBLNR)": 20}
+
+
+def head(cells):
+    for c in cells:
+        c.font, c.fill, c.alignment = Font(bold=True, color="FFFFFF"), ORANGE, Alignment(wrap_text=True, vertical="top")
+
+
+with pd.ExcelWriter(OUT, engine="openpyxl", datetime_format="DD.MM.YYYY") as xl:
+    for name, table in (("Summary", summary), ("Details", details)):
+        table.to_excel(xl, sheet_name=name, index=False)
         ws = xl.sheets[name]
-        ws.freeze_panes = "B2"
-        ws.auto_filter.ref = ws.dimensions
-        for cell in ws[1]:
-            cell.font = Font(bold=True, color="FFFFFF")
-            cell.fill = PatternFill("solid", start_color="C4613A")
-            cell.alignment = Alignment(wrap_text=True, vertical="top")
-        for i, col in enumerate(df.columns, 1):
-            width = max(len(str(col)) // 2, *(len(str(x)) for x in df[col])) + 2
-            ws.column_dimensions[ws.cell(1, i).column_letter].width = 60 if col == "WHY SAP DID NOT STOP IT" else min(width, 40)
-        shaded, last = False, None
-        for row, case in enumerate(df.CASE, 2):
-            if case != last:
-                shaded, last = not shaded, case
-            for cell in ws[row]:
-                cell.alignment = Alignment(wrap_text=True, vertical="top")
-                if isinstance(cell.value, float):
-                    cell.number_format = "#,##0.00"
-                if shaded:
-                    cell.fill = shade
-    # Run log: what ran, on which files, the count after each step and the result
-    FINISHED = datetime.now(timezone.utc)
-    me = os.path.abspath(sys.argv[0]) if os.path.isfile(sys.argv[0]) else __file__
-    fp = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
-    rows = [("RUN", None, None, None),
-            ("", "Test", "Lab 1: Duplicate vendor invoices", None),
-            ("", "Script", os.path.basename(me), None),
-            ("", "Script fingerprint (SHA256)", fp(me), None),
-            ("", "Run started (UTC)", STARTED.strftime("%d %b %Y %H:%M:%S"), None),
-            ("", "Run finished (UTC)", FINISHED.strftime("%d %b %Y %H:%M:%S"), None),
-            ("", "Software", f"Python {platform.python_version()}, pandas {pd.__version__}", None),
-            ("", "Settings", f"WINDOW_DAYS = {WINDOW_DAYS}, RECURRING_MONTHS = {RECURRING_MONTHS}", None),
-            ("", "Input folder", IN, None),
-            (None, None, None, None),
-            ("INPUT FILES", "FILE", "ROWS READ", "SHA256 FINGERPRINT")]
-    for n, d in zip(["BKPF", "BSEG", "LFA1", "LFB1", "LFBK"], [bkpf, bseg, lfa1, lfb1, lfbk]):
-        rows.append(("", n + ".csv", len(d), fp(os.path.join(IN, n + ".csv"))))
-    rows += [(None, None, None, None), ("STEPS", "WHAT THE TEST DID", "COUNT", "UNIT")]
-    rows += [(n, t, c, u) for n, t, c, u in STEPS]
-    rows += [(None, None, None, None), ("RESULT", "FIGURE", "VALUE", "UNIT")]
-    res = [("Potential duplicate cases", len(cases), "cases"), ("Invoices in these cases", len(det), "invoices"),
-           ("Cases paid more than once", len(paid_cases), "cases")]
-    for cur, x in paid_cases.groupby("CURRENCY").EXCESS_PAID.sum().items():
-        cr = float(cases.loc[cases.CURRENCY == cur, "REFUNDED"].sum())
-        res += [("Paid more than once", round(x, 2), cur), ("Already credited by the suppliers", round(cr, 2), cur),
-                ("Still to recover", round(x - cr, 2), cur)]
-    res += [("Cases SAP would have caught if its check had been on (exact copies)", int((cases.SAP_CHECK == "Check switched off").sum()), "cases"),
-            ("Cases that slip through SAP's check even when it is on", int((cases.SAP_CHECK == "Missed even with the check on").sum()), "cases"),
-            ("Cases posted twice but not paid twice", int((cases.URGENCY > 0).sum()), "cases")]
-    res += [("  " + NOT_PAID[u][0], int(n), "cases") for u, n in cases[cases.URGENCY > 0].URGENCY.value_counts().sort_index().items()]
-    rows += [("", f, v, u) for f, v, u in res]
+        ws.freeze_panes, ws.auto_filter.ref = "B2", ws.dimensions
+        head(ws[1])
+        for i, column in enumerate(table.columns, 1):
+            ws.column_dimensions[ws.cell(1, i).column_letter].width = WIDTHS.get(column, 16)
+        for row in ws.iter_rows(min_row=2):
+            for c in row:
+                c.alignment = Alignment(wrap_text=True, vertical="top")
+                if isinstance(c.value, float):
+                    c.number_format = "#,##0.00"
+                if row[0].value % 2:   # every second case is shaded
+                    c.fill = SHADE
     ws = xl.book.create_sheet("Run log")
-    if not IS_WATERGLINT:
-        rows.insert(0, ("NOTICE", NOTICE, None, None))
-        nw = xl.book.create_sheet("NOT VALIDATED", 0)
-        nw.column_dimensions["A"].width = 110
-        nw["A1"] = NOTICE
-        nw["A1"].font = Font(bold=True, color="C4613A", size=13)
-        nw["A1"].alignment = Alignment(wrap_text=True, vertical="top")
-        nw.row_dimensions[1].height = 90
-        xl.book.active = 0
-    WIDTH = {1: 12, 2: 52, 3: 13, 4: 60}
-    section = None
-    for r, row in enumerate(rows, 1):
-        if row[0] in ("RUN", "INPUT FILES", "STEPS", "RESULT", "NOTICE"):
-            section = row[0]
-        merge = section == "RUN" and row[0] != "RUN" and row[1] is not None
-        lines = 1
-        for c, val in enumerate(row, 1):
-            if val is None:
-                continue
-            cell = ws.cell(r, c, val)
-            fingerprint = isinstance(val, str) and len(val) == 64 and re.fullmatch(r"[0-9a-f]+", val) is not None
-            if isinstance(val, (int, float)) and not isinstance(val, bool):
-                align = "center" if c == 1 else "right"
-            else:
-                align = None
-            cell.alignment = Alignment(wrap_text=not fingerprint, vertical="top", horizontal=align, indent=1 if c == 4 else 0)
-            if fingerprint:
-                cell.font = Font(size=9)
-            if isinstance(val, float):
-                cell.number_format = "#,##0.00"
-            elif isinstance(val, int) and not isinstance(val, bool):
-                cell.number_format = "#,##0"
-            if isinstance(val, str) and not fingerprint:
-                room = WIDTH[3] + WIDTH[4] if merge and c == 3 else WIDTH[c]
-                lines = max(lines, -(-len(val) // int(room * 1.3)))
-        if merge:
-            ws.merge_cells(start_row=r, start_column=3, end_row=r, end_column=4)
-        if lines > 1:
-            ws.row_dimensions[r].height = 14 * lines
-        if row[0] in ("RUN", "INPUT FILES", "STEPS", "RESULT"):
-            for c in range(1, 5):
-                ws.cell(r, c).font = Font(bold=True, color="FFFFFF")
-                ws.cell(r, c).fill = PatternFill("solid", start_color="C4613A")
-    for c, w in WIDTH.items():
-        ws.column_dimensions["ABCD"[c - 1]].width = w
-print("Saved", OUT)
+    for row in log:
+        ws.append(row)
+        if row[0]:
+            head(ws[ws.max_row])
+        else:
+            for c in ws[ws.max_row]:
+                c.alignment = Alignment(wrap_text=c.column < 4, vertical="top")
+                c.number_format = "#,##0.00" if isinstance(c.value, float) else "#,##0"
+    for column, width in zip("ABCD", (14, 60, 34, 70)):
+        ws.column_dimensions[column].width = width
+    if not IS_PRACTICE_DATA:
+        ws = xl.book.create_sheet("NOT VALIDATED", 0)
+        ws["A1"], ws["A1"].font, ws["A1"].alignment = NOTICE, Font(bold=True, color="C4613A", size=13), Alignment(wrap_text=True, vertical="top")
+        ws.column_dimensions["A"].width, ws.row_dimensions[1].height, xl.book.active = 110, 110, 0
+print()
+print(f"Saved {OUT}. All cases are potential duplicates: confirm each one with the control owner before you report it.")

@@ -26,14 +26,14 @@ Real data is full of honest invoices that look like duplicates on every field a 
 |---|---|---|---|---|
 | Instalments | 4 | One invoice billed in 2 to 4 equal instalments, each posted with the invoice reference | Texts say instalment 1 to N of N; together they equal the invoice | Flagged |
 | Milestones | 4 | Fixed price project billed 50/50, both quoting the contract number | Texts name different milestones | Flagged |
-| Customer number as reference | 3 | Supplier prints our customer number on every bill; two one off charges at the same price | Two orders, two deliveries | Flagged |
-| Empty reference | 4 | Two small charges at the same tariff entered without a reference | Different shipment numbers in the texts | Flagged |
-| Reissued invoice | 4 | Invoice cancelled by a full credit note and reissued with a suffix; only the reissue was paid | Credit note text names both numbers | Not flagged |
-| Swapped digits by chance | 7 | Same amount, running numbers that differ by two swapped characters (3 planted, 4 by chance) | Different periods or deliveries; numbers fit the supplier's sequence | Not flagged |
+| Customer number as reference | 3 | Supplier prints our customer number on every bill; two one off charges at the same price | Two orders, two deliveries | Matched, but below EUR 500 |
+| Empty reference | 4 | Two small charges at the same tariff entered without a reference | Different shipment numbers in the texts | Matched, but below EUR 500 |
+| Reissued invoice | 4 | Invoice cancelled by a full credit note and reissued with a suffix; only the reissue was paid | Credit note text names both numbers | Flagged |
+| Swapped digits by chance | 7 | Same amount, running numbers that differ by two swapped characters (3 planted, 4 by chance) | Different periods or deliveries; numbers fit the supplier's sequence | 6 flagged, 1 below EUR 500 |
 | Repeat delivery | 12 | Two deliveries of one item on one day, consecutive invoice numbers | Two delivery notes | Not flagged |
 | Same service at two sites | 6 | Same service at two sites on one day, unrelated numbers, same text | Different cost centres, each site confirms | Not flagged |
 
-The Lab 1 test (labs/01_duplicate_invoices/solution.py) flags 47 cases on version 1.3: the 32 real duplicates and the 15 look alikes of the first four kinds. The last four kinds have different references, so the Lab 1 test does not pair them. A test that also compares similar references would flag them, and a reviewer would clear them the same way.
+The Lab 1 test (labs/01_duplicate_invoices/solution.py) flags 50 cases: the 32 real duplicates and 18 look alikes (4 instalments, 4 milestones, 4 reissued invoices, 6 with swapped digits). It counts pairs below EUR 500, but leaves them out. The last two kinds have different references on the same day; the test does not pair them, because on real data that rule finds far too many honest invoices.
 
 ## Lab 1 in detail: Duplicate vendor invoices SAP did not catch
 
@@ -45,16 +45,18 @@ Results of the Lab 1 test (labs/01_duplicate_invoices/solution.py):
 | Naive test: exact match on company code, vendor, amount and reference | **462 pairs** (version 1.2: 440) |
 | After removing reversals (STBLG filled) | 25,183 lines |
 | After removing credit notes (SHKZG S) | 25,143 lines |
-| References without any digit after cleaning (counted as empty) | 292 lines |
+| Empty references after cleaning | 280 lines |
 | Recurring charges (same supplier, amount and reference in 3 or more months) | **9 charges with 71 invoices**: 6 cleared with one invoice per month, 3 with a month posted twice (3 pairs) |
-| Other lines: after cleaning references, grouping vendors by tax number or bank account, 90 day window | 53 pairs (31 real, 22 look alike) |
-| Duplicate pairs reported (53 plus 3 recurring exceptions) | **56 pairs in 47 cases**: 34 pairs in the 32 real cases, 22 pairs in 15 look alike cases |
-| Both invoices cleared by a payment (ZP or KZ) | **48 pairs**, of which 26 in real cases |
-| Money paid more than once | flagged: EUR 242,322.14 and PLN 85,258.55 in 39 cases; real after review: **EUR 197,100.90** in 24 cases |
-| Paid pairs that the naive test missed completely | **9** |
-| Pairs cleared on both sides but not paid twice (the "cleared is not paid" trap) | 3 |
+| Other lines: after cleaning references, grouping vendors by tax number or bank account, 90 day window | 53 pairs with the same reference (31 real, 22 look alike) |
+| Near references: one reference in the other, or two characters swapped | 4 and 7 pairs, all look alike |
+| Pairs below EUR 500, counted and left out | 8 pairs, all look alike |
+| Duplicate pairs reported (53 plus 11 plus 3 recurring exceptions less 8) | **59 pairs in 50 cases**: 34 pairs in the 32 real cases, 25 pairs in 18 look alike cases |
+| Both invoices cleared by a payment (ZP or KZ) | **47 pairs**, of which 26 in real cases |
+| Money paid more than once | flagged: EUR 251,508.31 and PLN 86,275.27 in 38 cases, together EUR 271,713.30 in the group currency; real after review: **EUR 197,100.90** in 24 cases |
+| Real paid pairs that the naive test missed completely | **9** |
+| Pairs cleared on both sides but not paid twice (the "cleared is not paid" trap) | 7, of which 3 in real cases |
 | Active vendor records without the duplicate check flag (LFB1 REPRF empty) | **268 of 704 = 38.1%** |
-| Paid pairs involving a vendor without the flag | **20 of 26** |
+| Real paid pairs involving a vendor without the flag | **20 of 26** |
 | Cases paid more than once involving a vendor without the flag (the Lab 1 check) | **18 of 24** |
 
 Reconciliation of the 462 naive pairs, so that every pair has a reason:
@@ -66,10 +68,12 @@ Reconciliation of the 462 naive pairs, so that every pair has a reason:
 | Recurring charge, one invoice per month (cleared) | 319 |
 | Recurring charge posted twice in one month (exception) | 3 |
 | Invoice dates more than 90 days apart | 0 |
-| Duplicate invoice (18 real, 22 look alike) | 40 |
+| Duplicate invoice (18 real, 22 look alike; 7 of the look alikes are below EUR 500) | 40 |
 | **Naive total** | **462** |
 | Plus duplicate pairs the naive test missed (reference typed differently, or a second vendor account) | 13 |
-| **Duplicate pairs reported (3 plus 40 plus 13)** | **56** |
+| Plus near references the naive test can't see (all look alike) | 11 |
+| Less pairs below EUR 500 | 8 |
+| **Duplicate pairs reported (3 plus 40 plus 13 plus 11 less 8)** | **59** |
 
 How the 26 paid pairs break down:
 
@@ -86,9 +90,9 @@ The 8 duplicate pairs that were not paid twice: 3 were cleared against a supplie
 ## Typical mistakes to look for when an AI writes the duplicate test
 
 * Treats LIFNR or BELNR as numbers and loses the leading zeros, so joins fail.
-* Skips the recurring charge rule: every monthly instalment under the same contract number then pairs with the next one, and the script reports 165 pairs instead of 56, 152 of them "paid twice" instead of 48.
-* Links vendors by tax number but forgets the shared bank account, and finds only 46 of the 48 paid pairs, and misses two real ones.
+* Skips the recurring charge rule: every monthly instalment under the same contract number then pairs with the next one, and the script reports 168 pairs instead of 59, 151 of them "paid twice" instead of 47.
+* Links vendors by tax number but forgets the shared bank account, and finds only 45 of the 47 paid pairs, and misses two real ones.
 * Looks for an IBAN in LFBK. LFBK has no IBAN; compare BANKS, BANKL and BANKN, or join TIBAN.
-* Counts "cleared" as "paid" and reports 51 paid pairs instead of 48.
+* Counts "cleared" as "paid" and reports 54 paid pairs instead of 47.
 * Forgets to restrict the test to invoice document types and pairs a down payment (KZ) with its final invoice.
 * Compares posting dates instead of invoice dates (BLDAT), which changes the 90 day window.
