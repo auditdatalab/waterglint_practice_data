@@ -19,7 +19,7 @@ The data is invented: one fictional manufacturer, WaterGlint Components Group, w
 |---|---|---|
 | [Lab 1: Duplicate vendor invoices SAP did not catch](labs/01_duplicate_invoices/) | Which supplier invoices were paid twice, and why did SAP's own check not stop them? | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/auditdatalab/waterglint_practice_data/blob/main/labs/01_duplicate_invoices/notebook.ipynb) |
 
-Click the button, sign in with any Google account, and follow the notebook from top to bottom. The observation write up for each lab comes with the newsletter: free at **[auditdatalab.com](https://auditdatalab.com)**.
+Click the button, sign in with any Google account, and follow the notebook from top to bottom. The observation, ready to adapt, and the answers to expect from management are on the Lab 1 page: **[auditdatalab.com/lab1](https://auditdatalab.com/lab1)**.
 
 > Practice data only. Never paste your company's data into a public AI tool; follow your organisation's AI policy.
 
