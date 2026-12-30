@@ -56,7 +56,7 @@ fingerprint = lambda name: hashlib.sha256(open(path(name), "rb").read().replace(
 PRACTICE_FILES = {
     "BSIK": "e369164f6007c1daa2380287569d00d801638ae004fb7607679f518f8e7f914b",
     "BSAK": "f0fed192c6766045b5ef6613fde89012256db98f0c79d73733bc3cda03616de1",
-    "BKPF": "073f34bd717cafeb78b709ba62fae5f7ec0f43069f438abba94397792f452f35",
+    "BKPF": "80685be9d5b85023bedda891a9f221ef926b4486fe5f4b46a080e16ff6b39856",
     "LFA1": "a0744f4d0e07343a08cd3362c6bf02281a328ba2d1b6200bcdb7c34710fe1f9d",
     "LFB1": "a233f9e32f9abc4a3694d3c592d5d128451cfdad483b93fbadc414c6e7d8b05e",
     "LFBK": "54953d3ab0d15896399abede3354bd95da9e1926df8bf5a799dbdea9bab74e61",
@@ -398,6 +398,8 @@ with pd.ExcelWriter(OUT, engine="openpyxl", datetime_format="DD.MM.YYYY") as xl:
                 c.alignment = Alignment(wrap_text=True, vertical="top")
                 if isinstance(c.value, float):
                     c.number_format = "#,##0.00"
+                if isinstance(c.value, datetime):
+                    c.number_format = "DD.MM.YYYY"
                 if row[0].value % 2:   # every second case is shaded
                     c.fill = SHADE
     ws = xl.book.create_sheet("Run log")

@@ -1,0 +1,9 @@
+PAIR,BUKRS,BELNR,FLAGGED,REASON
+P1,1000,0100900001,YES,Same vendor on both journals
+P1,1000,0100900002,YES,Same vendor on both journals
+P2,1000,0100900003,NO,"Same accounts and amount, but another vendor"
+P2,1000,0100900004,NO,"Same accounts and amount, but another vendor"
+P3,1000,0100900005,YES,Same customer on both journals
+P3,1000,0100900006,YES,Same customer on both journals
+P4,1000,0100900007,NO,"Same accounts and amount, but another customer"
+P4,1000,0100900008,NO,"Same accounts and amount, but another customer"

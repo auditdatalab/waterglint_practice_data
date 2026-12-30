@@ -14,6 +14,7 @@ Click the button to run this lab in your browser. Nothing to install, and you do
 | 2. Run the test | One click shows every case the test flags and why SAP's own check did not stop it, separates the real duplicates from the look alikes, and saves an Excel file |
 | 3. Read the result from the generated Excel file | Download it with one click: Summary, Details and Run log sheets, and the gap in SAP's standard check |
 | 4. Ask AI about your result | Three starter questions for Gemini about the result, then your own. Exploratory: always validate an AI answer before you draw a conclusion |
+| 5. Exercise: Is anything missing? | Compare the vendor items with the ledger account and explain the difference. In Excel, with a box that checks your answers. Free to use in class |
 
 ## What the test finds
 

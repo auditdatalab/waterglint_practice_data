@@ -39,12 +39,13 @@ Business rules that the tests rely on:
 | WLANGE, RSTEIN, GMAJEWSKI, TBROOKS | 1000, 1000, 2000, 3000 | Warehouse (goods receipts) |
 | BATCH_FI | all | System user: recurring entries, depreciation run |
 | IF_TRAVEL | 1000 | System user: nightly travel expense interface |
+| RPA_FI01 | 1000 | Robot: uploads journals from Excel files |
 
 ## File format
 
 * Folder INPUTS: one CSV file per table, UTF 8, comma separated, header row, dot as decimal separator, dates as YYYY MM DD with dashes (ISO format), times as HH:MM:SS.
 * **Read every column as text first.** Key fields keep their SAP leading zeros (LIFNR 0000100622, BELNR 1900003663). If a tool converts them to numbers, joins break.
-* Amounts (WRBTR, DMBTR) are always positive. The sign is in SHKZG: S means debit, H means credit.
+* Amounts (WRBTR, DMBTR) are always positive. The sign is in SHKZG: S means debit, H means credit. Only FAGLFLEXT has credits with a minus.
 * Empty means blank in SAP (for example STBLG empty means the document was not reversed).
 * The script generator/make_raw.py creates a folder RAW_SE16N with the same data as an SE16N style text download: pipes, title lines, dates as DD.MM.YYYY, amounts as 1.234,56, leading zeros removed. Run it in the dataset folder with python generator/make_raw.py . and use the result to practise cleaning; use INPUTS for tests.
 
@@ -98,28 +99,34 @@ EBELN, EBELP: purchase order item. VGABE 1 goods receipt, 2 invoice. GJAHR and B
 
 ### BKPF: accounting document header
 * BUKRS, BELNR, GJAHR: document key.
-* BLART document type: KR vendor invoice without PO (FB60), RE invoice against a PO (MIRO, also used for MIRO credit memos), KG vendor credit note, WE goods receipt (MIGO), ZP automatic payment, KZ manual payment or down payment, AB clearing document, SA manual GL journal, AF depreciation run.
+* BLART document type: KR vendor invoice without PO (FB60), RE invoice against a PO (MIRO, also used for MIRO credit memos), KG vendor credit note, WE goods receipt (MIGO), ZP automatic payment, KZ manual payment or down payment, AB clearing document, SA GL journal (typed by a person, uploaded or made by a program: see TCODE and AWTYP), AF depreciation run.
 * BLDAT invoice or document date (the date printed on the supplier's invoice).
 * BUDAT posting date (decides the period). MONAT posting period, 13 for year end adjustments.
 * CPUDT entry date and CPUTM entry time: when the user actually saved the document. Comparing CPUDT with BUDAT shows late entries.
-* USNAM user who posted. TCODE transaction used (FB60, MIRO, FB65, FB50, FB08 reversal, F110 payment run, FBD5 recurring entries, PRRW travel interface, AFAB depreciation, plus manual payment and clearing transactions).
+* USNAM user who posted. TCODE transaction used (FB60, MIRO, FB65, FB08 reversal, F110 payment run, FBD5 recurring entries, PRRW travel interface, AFAB depreciation, plus manual payment and clearing transactions). Journals: FB50, F-02 and FB01 typed, FBV0 parked first and then posted, FBR2 copied with post with reference, FBS1 accrual that is reversed in the next month, F.81 the program that makes this reversal, F-04 post with clearing. The company also has two transactions of its own: ZFI_ACCRUAL, a screen that people use for accruals since July 2025, and ZFI_ALLOC, a program that the batch user starts. **Blank** for journals uploaded through the accounting interface and for payroll postings.
 * XBLNR reference: the supplier's invoice number as typed by the clerk. It is free text, so spaces, leading zeros, dashes, slashes and lower case vary.
 * BKTXT header text (25 characters, as in SAP). WAERS document currency (always the company code currency in this dataset).
-* STBLG reversal document number; STJAH its fiscal year.
-* AWKEY reference key: for goods receipts the material document number and year, for MIRO invoices the invoice document number and year.
+* STBLG reversal document number; STJAH its fiscal year. Accruals of December 2025 were reversed in January 2026: their STBLG points to a 2026 document that is not part of this extract.
+* STODT date of the accrual reversal (SAP name: Planned Date for the Reverse Posting), typed by the user in FBS1 and empty for all other journals. A journal with STBLG and STODT is a normal accrual that was reversed in the next month, not a mistake that was corrected.
+* AWKEY reference key: for goods receipts the material document number and year, for MIRO invoices the invoice document number and year, for documents made in accounting their own document number, company code and year. Empty for payroll, travel and depreciation postings.
+* AWTYP reference procedure, the part of SAP that made the document: BKPF accounting, BKPFF accounting interface (uploads), RMRP invoice verification, MKPF goods movement, AMDP depreciation, TRAVL travel expenses, HRPAY payroll.
 
-### BSEG: accounting document lines (simplified, 26 of several hundred fields)
+### BSEG: accounting document lines (simplified, 28 of several hundred fields)
 * BUKRS, BELNR, GJAHR, BUZEI (line number).
 * BSCHL posting key: 31 vendor invoice (credit), 21 vendor credit note (debit), 25 vendor payment (debit), 29 down payment (debit), 40 GL debit, 50 GL credit, 86 GR/IR debit and 87 GR/IR credit (in invoices), 89 inventory debit, 81 consumption debit, 96 GR/IR credit, 99 and 91 their reversal in returns.
 * KOART account type: K vendor line, S GL line.
 * SHKZG S debit, H credit. WRBTR amount in document currency; DMBTR amount in local currency (equal here); DMBE2 amount in the second local currency, set up as group currency EUR (table T001A, currency type 30): the local amount at the monthly rate of type M in TCURR.
 * MWSKZ tax code (V1 19% Germany, V3 23% Poland, V5 20% UK, V0 no tax).
-* HKONT GL account (160000 on vendor lines). LIFNR vendor (vendor lines only).
+* HKONT GL account (160000 on vendor lines). LIFNR vendor (vendor lines only). KUNNR customer (always empty here: the data has no customer postings).
 * UMSKZ special GL indicator: A means down payment. Empty for normal items.
 * ZFBDT baseline date for payment; ZTERM payment terms (Z014, Z030, Z045, Z060 days net, Z214 2% discount within 14 days or net 30, 0001 immediately); ZLSPR payment block (A blocked for payment, R invoice in dispute); ZLSCH payment method; HBKID house bank (on bank lines).
 * AUGDT clearing date and AUGBL clearing document. Filled on vendor lines once the item is cleared. **Cleared is not the same as paid**: check the clearing document type in BKPF. Some invoices from December 2025 were paid in January 2026: their AUGBL points to a 2026 payment that is not part of this extract.
 * EBELN, EBELP purchase order and item, MENGE quantity (on GR/IR, inventory and expense lines of goods receipts and MIRO invoices; not on the vendor line). KOSTL cost center. SGTXT line text.
+* XAUTO X if SAP added the line by itself, for example the tax line. Empty for typed lines. **One line with X does not make the journal automatic**: the user typed the other lines.
 * A payment document has a vendor line (25) for the gross amount of the items it clears, a bank line (50, account 113109) for the amount sent, and a cash discount line (50, account 276000) when discount was taken.
+
+### FAGLFLEXT: SAP's own totals of the general ledger
+One row per RYEAR fiscal year, DRCRK side (S debit, H credit), RLDNR ledger (0L leading ledger), RBUKRS company code and RACCT account. HSL01 to HSL16 are the totals of the posting periods in company code currency; credits have a minus. RRCTY 0 means actual figures, RVERS 001 version, RPMAX 016 number of periods. **Use it to prove that your lines are complete:** add up BSEG per account, side and period (BKPF.MONAT) and compare. The transaction FAGLB03 shows the same totals.
 
 ### BSIK and BSAK: vendor open and cleared items
 The same vendor lines as BSEG (KOART K) with key header fields copied in (BUDAT, BLDAT, CPUDT, XBLNR, BLART, MONAT, WAERS). BSIK holds items still open on 31 January 2026, BSAK the cleared ones. Many auditors extract these two instead of BSEG. BSIK + BSAK together equal the vendor lines of BSEG.
@@ -154,3 +161,5 @@ GJAHR, MONAT, CLOSE_DATE: the date finance closed each period, as you would get 
 9. Employee vendors (account group ZEMP) share the employee's bank account on purpose.
 10. Service items (EKPO WEPOS empty) never get a goods receipt. Compare goods receipts and invoices only for items with WEPOS = X, and use quantities from EKBE, signed with SHKZG.
 11. LFBK shows today's bank account only. To see where a payment really went, use REGUH; to see when an account was changed, use CDHDR and CDPOS. Payments before a permanent bank change went to the old account, which is normal.
+12. A blank TCODE does not mean an automatic posting. Uploads by users and robots have no transaction code; AWTYP separates them (BKPFF) from postings of other SAP modules (HRPAY).
+13. An accrual entered with FBS1 always gets a reversal. Do not exclude it as a corrected mistake: STODT is filled only for these accruals.

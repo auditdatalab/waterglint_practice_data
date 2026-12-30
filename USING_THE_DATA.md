@@ -26,15 +26,16 @@ The first runs the Lab 1 reference solution in Python (needs pandas), the second
 | Folder or file | Content |
 |---|---|
 | labs | One folder per lab: README, Colab notebook, test in Python |
-| INPUTS | 26 tables as CSV: T000, T001, T001A, TCURR, SKA1, SKAT, LFA1, LFB1, LFBK, TIBAN, EKKO, EKPO, EKBE, BKPF, BSEG, BSIK, BSAK, REGUH, REGUP, CDHDR, CDPOS, PA0001, PA0002, PA0009, ANLA, CLOSE_CALENDAR |
+| INPUTS | 27 tables as CSV: T000, T001, T001A, TCURR, SKA1, SKAT, LFA1, LFB1, LFBK, TIBAN, EKKO, EKPO, EKBE, BKPF, BSEG, BSIK, BSAK, FAGLFLEXT, REGUH, REGUP, CDHDR, CDPOS, PA0001, PA0002, PA0009, ANLA, CLOSE_CALENDAR |
 | DATA_DICTIONARY.md | Plain English description of every table and field. Paste it into your AI assistant together with your question |
 | ANSWER_KEY | Every planted case by document number and the expected result of each test. Try first, then look |
 | generator | The scripts that build the dataset and check every planted finding |
 | PROVENANCE.md | How and from what the dataset was made |
 | REALISM_NOTES.md | Where the data is simpler than a real SAP system |
+| generator/make_ledger_totals.py | Writes FAGLFLEXT from BKPF and BSEG: python generator/make_ledger_totals.py INPUTS |
 | generator/make_raw.py | Creates the same tables as SE16N style text downloads, for practising data cleaning |
 
-Size: 634 vendors, 12,000 purchase orders, 11,675 goods receipts, 25,163 vendor invoices, 13,503 payments, 55,722 accounting documents with 165,979 lines, 400 employees, 1,500 fixed assets.
+Size: 634 vendors, 12,000 purchase orders, 11,675 goods receipts, 25,163 vendor invoices, 13,503 payments, 56,208 accounting documents with 174,578 lines, 400 employees, 1,500 fixed assets.
 
 ## The hidden findings
 
@@ -47,6 +48,7 @@ Size: 634 vendors, 12,000 purchase orders, 11,675 goods receipts, 25,163 vendor 
 7. Invoices dated before their purchase order
 8. A dormant vendor reactivated with a bank change and a large payment
 9. A vendor created and invoiced by the same user
+10. Manual journals posted twice
 
 Each comes with legitimate look alikes (recurring rent, reversals, down payments, service orders without goods receipt, permanent bank changes, year end adjustments, employee vendors, invoices billed in instalments), because telling a finding from a false positive is the real skill.
 

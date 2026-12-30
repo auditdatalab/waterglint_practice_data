@@ -83,6 +83,33 @@ print("A08 first posting from September with a bank change:", cand, "| key:",
 c = inv.merge(lfa1[["LIFNR", "ERNAM"]], on="LIFNR")
 cmp("A09 creator posted invoice", pairs(c[c.USNAM == c.ERNAM]), "A09_SOD_CREATE_AND_POST")
 
+# A10 duplicate manual journals: same header, same complete set of lines, two document numbers
+MANUAL = """FB01 FB01L F-02 ABF1 ABF1L FB50 FB50L FB05 FB05L F-04 F-30 F-51 F-21 F-42 FBR1 FBR2 FBS1 FBV0 FBVB FBV1 FV50 FV50L
+F-65 FB11 FB41 FBB1 F-05""".split()
+man = bkpf[bkpf.TCODE.isin(MANUAL) | ((bkpf.TCODE == "") & bkpf.AWTYP.isin(["BKPF", "BKPFF"]))]
+auto = bseg.assign(A=bseg.XAUTO == "X").groupby(K).A.all().rename("ALLAUTO").reset_index()
+man = man.merge(auto, on=K); print("A10 manual by transaction:", len(man), "| all lines from SAP:", int(man.ALLAUTO.sum()), end="")
+man = man[~man.ALLAUTO]
+corr = pairs(bkpf[bkpf.TCODE.isin(["FB08", "F.80"])])
+gone = (man.STBLG != "") & ((man.STODT == "") | pd.Series([(b, r) in corr for b, r in zip(man.BUKRS, man.STBLG)], index=man.index))
+print(" | reversed:", int(gone.sum()), "| tested:", int((~gone).sum())); man = man[~gone]
+j = bseg.merge(man[K], on=K)
+j["LINE"] = j[["HKONT", "SHKZG", "WRBTR", "KOSTL", "LIFNR", "KUNNR"]].agg("|".join, axis=1)
+sig = j.sort_values(K + ["LINE"]).groupby(K).LINE.agg(";".join).rename("SIG").reset_index()
+man = man.merge(sig, on=K)
+def groups(cols):
+    return [set(zip(g.BUKRS, g.BELNR)) for _, g in man.groupby(cols) if len(g) > 1]
+same_day = groups(["BUKRS", "WAERS", "BUDAT", "SIG"])
+a10 = key[key.TEST == "A10_DUPLICATE_JOURNALS"]
+def cases(v):
+    x = a10[(a10.VERDICT == v) & ~a10.ROLE.isin(["CORRECTION", "ACCRUAL_REVERSAL"])]
+    return [set(zip(g.BUKRS, g.BELNR)) for _, g in x.groupby("CASE")]
+rl, la = cases("REAL"), cases("LOOK_ALIKE")
+print(f"A10 same posting date: {len(same_day)} groups; real {sum(c in same_day for c in rl)} of {len(rl)}, look alike "
+      f"{sum(c in same_day for c in la)} of {len(la)}, unexplained {sum(c not in rl + la for c in same_day)}")
+same_period = groups(["BUKRS", "WAERS", "MONAT", "SIG"])
+print(f"A10 same period: {len(same_period)} groups; more than the same posting date: {len(same_period) - len(same_day)}, planted: {len(cases('OTHER_DATE'))}")
+
 # GR/IR sanity: open GR/IR balance per PO item should come only from timing (received not invoiced or the reverse)
 grir = bseg[bseg.HKONT == "191100"]
 print("GR/IR account balance:", round(grir.AMT.sum(), 2), "| BKPF document types:", bkpf.BLART.value_counts().to_dict())

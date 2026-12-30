@@ -524,106 +524,106 @@ A01_DUPLICATE_INVOICE,A01_N123,NOISE,INVOICE,2000,1900003395,2025,0000100874,,58
 A01_DUPLICATE_INVOICE,A01_N123,NOISE,CREDIT_MEMO,2000,1700000014,2025,0000100874,,58887,7317.30,PLN,Invoice and full credit memo quoting the same reference
 A01_DUPLICATE_INVOICE,A01_N124,NOISE,INVOICE,1000,5100007165,2025,0000100140,,F/25/60225,8196.12,EUR,Invoice and full credit memo quoting the same reference
 A01_DUPLICATE_INVOICE,A01_N124,NOISE,CREDIT_MEMO,1000,5100007557,2025,0000100140,,F/25/60225,8196.12,EUR,Invoice and full credit memo quoting the same reference
-A02_POST_CLOSE_JOURNALS,A02_01,REAL,,3000,0100000524,2025,,,,5536.63,GBP,"Posting date 2025-08-29 (period 8) entered on 2025-09-24, after the period close on 2025-09-05"
-A02_POST_CLOSE_JOURNALS,A02_02,REAL,,1000,0100002641,2025,,,,45110.44,EUR,"Posting date 2025-09-30 (period 9) entered on 2025-10-09, after the period close on 2025-10-07"
-A02_POST_CLOSE_JOURNALS,A02_03,REAL,,1000,0100000633,2025,,,,6117.21,EUR,"Posting date 2025-02-28 (period 2) entered on 2025-03-12, after the period close on 2025-03-07"
-A02_POST_CLOSE_JOURNALS,A02_04,REAL,,1000,0100002675,2025,,,,11134.45,EUR,"Posting date 2025-09-30 (period 9) entered on 2025-10-17, after the period close on 2025-10-07"
-A02_POST_CLOSE_JOURNALS,A02_05,REAL,,1000,0100000673,2025,,,,1855.92,EUR,"Posting date 2025-02-28 (period 2) entered on 2025-03-18, after the period close on 2025-03-07"
-A02_POST_CLOSE_JOURNALS,A02_06,REAL,,1000,0100001523,2025,,,,2290.46,EUR,"Posting date 2025-05-30 (period 5) entered on 2025-06-13, after the period close on 2025-06-06"
-A02_POST_CLOSE_JOURNALS,A02_07,REAL,,2000,0100000685,2025,,,,46721.30,PLN,"Posting date 2025-07-31 (period 7) entered on 2025-08-18, after the period close on 2025-08-07"
-A02_POST_CLOSE_JOURNALS,A02_08,REAL,,3000,0100000140,2025,,,,2143.13,GBP,"Posting date 2025-02-28 (period 2) entered on 2025-03-10, after the period close on 2025-03-07"
-A02_POST_CLOSE_JOURNALS,A02_09,REAL,,1000,0100002987,2025,,,,39077.33,EUR,"Posting date 2025-10-31 (period 10) entered on 2025-11-24, after the period close on 2025-11-07"
-A02_POST_CLOSE_JOURNALS,A02_10,REAL,,1000,0100000621,2025,,,,20006.24,EUR,"Posting date 2025-02-28 (period 2) entered on 2025-03-10, after the period close on 2025-03-07"
-A02_POST_CLOSE_JOURNALS,A02_11,REAL,,2000,0100000890,2025,,,,49592.25,PLN,"Posting date 2025-09-30 (period 9) entered on 2025-10-22, after the period close on 2025-10-07"
-A02_POST_CLOSE_JOURNALS,A02_12,REAL,,2000,0100000778,2025,,,,11332.04,PLN,"Posting date 2025-08-29 (period 8) entered on 2025-09-09, after the period close on 2025-09-05"
-A02_POST_CLOSE_JOURNALS,A02_13,REAL,,1000,0100002910,2025,,,,6007.56,EUR,"Posting date 2025-10-31 (period 10) entered on 2025-11-11, after the period close on 2025-11-07"
-A02_POST_CLOSE_JOURNALS,A02_14,REAL,,1000,0100002903,2025,,,,63457.85,EUR,"Posting date 2025-10-31 (period 10) entered on 2025-11-10, after the period close on 2025-11-07"
-A02_POST_CLOSE_JOURNALS,A02_15,REAL,,1000,0100002356,2025,,,,21232.70,EUR,"Posting date 2025-08-29 (period 8) entered on 2025-09-08, after the period close on 2025-09-05"
-A02_POST_CLOSE_JOURNALS,A02_16,REAL,,2000,0100000674,2025,,,,36060.63,PLN,"Posting date 2025-07-31 (period 7) entered on 2025-08-11, after the period close on 2025-08-07"
-A02_POST_CLOSE_JOURNALS,A02_17,REAL,,3000,0100000580,2025,,,,1226.89,GBP,"Posting date 2025-09-30 (period 9) entered on 2025-10-21, after the period close on 2025-10-07"
-A02_POST_CLOSE_JOURNALS,A02_18,REAL,,1000,0100001557,2025,,,,48307.04,EUR,"Posting date 2025-05-30 (period 5) entered on 2025-06-19, after the period close on 2025-06-06"
-A02_POST_CLOSE_JOURNALS,A02_19,REAL,,3000,0100000579,2025,,,,4193.55,GBP,"Posting date 2025-09-30 (period 9) entered on 2025-10-20, after the period close on 2025-10-07"
-A02_POST_CLOSE_JOURNALS,A02_20,REAL,,1000,0100000945,2025,,,,20876.13,EUR,"Posting date 2025-03-31 (period 3) entered on 2025-04-21, after the period close on 2025-04-07"
-A02_POST_CLOSE_JOURNALS,A02_21,REAL,,1000,0100002365,2025,,,,96552.53,EUR,"Posting date 2025-08-29 (period 8) entered on 2025-09-09, after the period close on 2025-09-05"
-A02_POST_CLOSE_JOURNALS,A02_22,REAL,,1000,0100000939,2025,,,,2923.63,EUR,"Posting date 2025-03-31 (period 3) entered on 2025-04-18, after the period close on 2025-04-07"
-A02_POST_CLOSE_JOURNALS,A02_23,REAL,,2000,0100001080,2025,,,,46554.78,PLN,"Posting date 2025-11-28 (period 11) entered on 2025-12-25, after the period close on 2025-12-05"
-A02_POST_CLOSE_JOURNALS,A02_24,REAL,,1000,0100003225,2025,,,,6792.04,EUR,"Posting date 2025-11-28 (period 11) entered on 2025-12-15, after the period close on 2025-12-05"
-A02_POST_CLOSE_JOURNALS,A02_25,REAL,,1000,0100000389,2025,,,,5140.69,EUR,"Posting date 2025-01-31 (period 1) entered on 2025-02-17, after the period close on 2025-02-07"
-A02_POST_CLOSE_JOURNALS,A02_26,REAL,,3000,0100000471,2025,,,,13866.21,GBP,"Posting date 2025-07-31 (period 7) entered on 2025-08-26, after the period close on 2025-08-07"
-A02_POST_CLOSE_JOURNALS,A02_27,REAL,,1000,0100001863,2025,,,,29327.64,EUR,"Posting date 2025-06-30 (period 6) entered on 2025-07-23, after the period close on 2025-07-07"
-A02_POST_CLOSE_JOURNALS,A02_28,REAL,,2000,0100000999,2025,,,,102241.80,PLN,"Posting date 2025-10-31 (period 10) entered on 2025-11-25, after the period close on 2025-11-07"
-A02_POST_CLOSE_JOURNALS,A02_29,REAL,,2000,0100000672,2025,,,,107199.77,PLN,"Posting date 2025-07-31 (period 7) entered on 2025-08-11, after the period close on 2025-08-07"
-A02_POST_CLOSE_JOURNALS,A02_30,REAL,,3000,0100000323,2025,,,,12509.90,GBP,"Posting date 2025-05-30 (period 5) entered on 2025-06-09, after the period close on 2025-06-06"
-A02_POST_CLOSE_JOURNALS,A02_31,REAL,,1000,0100002410,2025,,,,34129.44,EUR,"Posting date 2025-08-29 (period 8) entered on 2025-09-18, after the period close on 2025-09-05"
-A02_POST_CLOSE_JOURNALS,A02_32,REAL,,2000,0100000124,2025,,,,28463.45,PLN,"Posting date 2025-01-31 (period 1) entered on 2025-02-17, after the period close on 2025-02-07"
-A02_POST_CLOSE_JOURNALS,A02_33,REAL,,1000,0100002374,2025,,,,5104.06,EUR,"Posting date 2025-08-29 (period 8) entered on 2025-09-11, after the period close on 2025-09-05"
-A02_POST_CLOSE_JOURNALS,A02_34,REAL,,2000,0100000777,2025,,,,12847.69,PLN,"Posting date 2025-08-29 (period 8) entered on 2025-09-08, after the period close on 2025-09-05"
-A02_POST_CLOSE_JOURNALS,A02_35,REAL,,2000,0100000974,2025,,,,49205.03,PLN,"Posting date 2025-10-31 (period 10) entered on 2025-11-11, after the period close on 2025-11-07"
-A02_POST_CLOSE_JOURNALS,A02_36,REAL,,2000,0100000775,2025,,,,152389.51,PLN,"Posting date 2025-08-29 (period 8) entered on 2025-09-08, after the period close on 2025-09-05"
-A02_POST_CLOSE_JOURNALS,A02_37,REAL,,2000,0100000581,2025,,,,13591.93,PLN,"Posting date 2025-06-30 (period 6) entered on 2025-07-08, after the period close on 2025-07-07"
-A02_POST_CLOSE_JOURNALS,A02_38,REAL,,2000,0100000239,2025,,,,36868.94,PLN,"Posting date 2025-02-28 (period 2) entered on 2025-03-25, after the period close on 2025-03-07"
-A02_POST_CLOSE_JOURNALS,A02_39,REAL,,1000,0100001214,2025,,,,16886.36,EUR,"Posting date 2025-04-30 (period 4) entered on 2025-05-13, after the period close on 2025-05-07"
-A02_POST_CLOSE_JOURNALS,A02_40,REAL,,2000,0100000692,2025,,,,13722.04,PLN,"Posting date 2025-07-31 (period 7) entered on 2025-08-25, after the period close on 2025-08-07"
-A02_POST_CLOSE_JOURNALS,A02_41,REAL,,1000,0100000373,2025,,,,21714.49,EUR,"Posting date 2025-01-31 (period 1) entered on 2025-02-14, after the period close on 2025-02-07"
-A02_POST_CLOSE_JOURNALS,A02_42,REAL,,2000,0100000138,2025,,,,8183.86,PLN,"Posting date 2025-01-31 (period 1) entered on 2025-02-24, after the period close on 2025-02-07"
-A02_POST_CLOSE_JOURNALS,A02_43,REAL,,1000,0100001489,2025,,,,4431.40,EUR,"Posting date 2025-05-30 (period 5) entered on 2025-06-09, after the period close on 2025-06-06"
-A02_POST_CLOSE_JOURNALS,A02_44,REAL,,1000,0100001567,2025,,,,25256.45,EUR,"Posting date 2025-05-30 (period 5) entered on 2025-06-20, after the period close on 2025-06-06"
-A02_POST_CLOSE_JOURNALS,A02_45,REAL,,2000,0100000991,2025,,,,23382.41,PLN,"Posting date 2025-10-31 (period 10) entered on 2025-11-20, after the period close on 2025-11-07"
-A02_POST_CLOSE_JOURNALS,A02_46,REAL,,1000,0100001838,2025,,,,27864.22,EUR,"Posting date 2025-06-30 (period 6) entered on 2025-07-18, after the period close on 2025-07-07"
-A02_POST_CLOSE_JOURNALS,A02_47,REAL,,1000,0100001515,2025,,,,3693.32,EUR,"Posting date 2025-05-30 (period 5) entered on 2025-06-12, after the period close on 2025-06-06"
-A02_POST_CLOSE_JOURNALS,A02_48,REAL,,2000,0100000325,2025,,,,8628.64,PLN,"Posting date 2025-03-31 (period 3) entered on 2025-04-11, after the period close on 2025-04-07"
-A02_POST_CLOSE_JOURNALS,A02_49,REAL,,1000,0100003224,2025,,,,1540.95,EUR,"Posting date 2025-11-28 (period 11) entered on 2025-12-15, after the period close on 2025-12-05"
-A02_POST_CLOSE_JOURNALS,A02_50,REAL,,1000,0100001206,2025,,,,37423.05,EUR,"Posting date 2025-04-30 (period 4) entered on 2025-05-12, after the period close on 2025-05-07"
-A02_POST_CLOSE_JOURNALS,A02_51,REAL,,1000,0100001484,2025,,,,70481.53,EUR,"Posting date 2025-05-30 (period 5) entered on 2025-06-09, after the period close on 2025-06-06"
-A02_POST_CLOSE_JOURNALS,A02_52,REAL,,1000,0100002940,2025,,,,12318.62,EUR,"Posting date 2025-10-31 (period 10) entered on 2025-11-17, after the period close on 2025-11-07"
-A02_POST_CLOSE_JOURNALS,A02_53,REAL,,2000,0100001155,2025,,,,30991.47,PLN,"Posting date 2025-12-31 (period 12) entered on 2026-01-26, after the period close on 2026-01-21"
-A02_POST_CLOSE_JOURNALS,A02_54,REAL,,2000,0100001159,2025,,,,72550.83,PLN,"Posting date 2025-12-31 (period 12) entered on 2026-02-04, after the period close on 2026-01-21"
-A02_POST_CLOSE_JOURNALS,A02_55,REAL,,1000,0100003424,2025,,,,2978.02,EUR,"Posting date 2025-12-31 (period 12) entered on 2026-01-26, after the period close on 2026-01-21"
-A02_POST_CLOSE_JOURNALS,A02_56,REAL,,1000,0100003439,2025,,,,34356.71,EUR,"Posting date 2025-12-31 (period 12) entered on 2026-02-09, after the period close on 2026-01-21"
-A02_POST_CLOSE_JOURNALS,A02_57,REAL,,1000,0100003438,2025,,,,8087.81,EUR,"Posting date 2025-12-31 (period 12) entered on 2026-02-05, after the period close on 2026-01-21"
-A02_POST_CLOSE_JOURNALS,A02_58,REAL,,1000,0100003430,2025,,,,8541.76,EUR,"Posting date 2025-12-31 (period 12) entered on 2026-01-28, after the period close on 2026-01-21"
-A02_POST_CLOSE_JOURNALS,A02_59,REAL,,2000,0100001161,2025,,,,66399.17,PLN,"Posting date 2025-12-31 (period 12) entered on 2026-02-06, after the period close on 2026-01-21"
-A02_POST_CLOSE_JOURNALS,A02_60,REAL,,1000,0100003437,2025,,,,1942.12,EUR,"Posting date 2025-12-31 (period 12) entered on 2026-02-04, after the period close on 2026-01-21"
-A02_POST_CLOSE_JOURNALS,A02_N01,NOISE,,1000,0100003423,2025,,,,1139.97,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N02,NOISE,,2000,0100001139,2025,,,,29137.62,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N03,NOISE,,1000,0100003425,2025,,,,1335.60,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N04,NOISE,,2000,0100001154,2025,,,,19632.05,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N05,NOISE,,2000,0100001127,2025,,,,2679.31,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N06,NOISE,,1000,0100003431,2025,,,,368.93,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N07,NOISE,,3000,0100000744,2025,,,,1701.85,GBP,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N08,NOISE,,1000,0100003429,2025,,,,105.91,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N09,NOISE,,2000,0100001157,2025,,,,11059.43,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N10,NOISE,,2000,0100001128,2025,,,,1289.93,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N11,NOISE,,1000,0100003419,2025,,,,12358.31,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N12,NOISE,,1000,0100003432,2025,,,,599.57,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N13,NOISE,,2000,0100001160,2025,,,,27056.88,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N14,NOISE,,1000,0100003409,2025,,,,163.07,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N15,NOISE,,1000,0100003435,2025,,,,8195.45,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N16,NOISE,,1000,0100003421,2025,,,,1533.62,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N17,NOISE,,1000,0100003401,2025,,,,1472.46,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N18,NOISE,,1000,0100003417,2025,,,,713.76,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N19,NOISE,,1000,0100003411,2025,,,,4021.46,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N20,NOISE,,1000,0100003433,2025,,,,7424.59,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N21,NOISE,,1000,0100003405,2025,,,,4340.78,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N22,NOISE,,1000,0100003366,2025,,,,628.99,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N23,NOISE,,2000,0100001148,2025,,,,43663.17,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N24,NOISE,,3000,0100000740,2025,,,,2308.06,GBP,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N25,NOISE,,2000,0100001133,2025,,,,16011.52,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N26,NOISE,,3000,0100000743,2025,,,,254.56,GBP,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N27,NOISE,,2000,0100001142,2025,,,,24830.87,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N28,NOISE,,1000,0100003426,2025,,,,2878.59,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N29,NOISE,,1000,0100003387,2025,,,,8459.91,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N30,NOISE,,1000,0100003406,2025,,,,2331.98,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N31,NOISE,,1000,0100003372,2025,,,,1617.43,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N32,NOISE,,3000,0100000742,2025,,,,2398.11,GBP,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N33,NOISE,,2000,0100001156,2025,,,,11614.85,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N34,NOISE,,1000,0100003420,2025,,,,3799.20,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N35,NOISE,,1000,0100003428,2025,,,,6848.10,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N36,NOISE,,1000,0100003434,2025,,,,3520.72,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N37,NOISE,,1000,0100003427,2025,,,,1450.73,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N38,NOISE,,1000,0100003422,2025,,,,1062.62,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N39,NOISE,,2000,0100001158,2025,,,,5194.21,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
-A02_POST_CLOSE_JOURNALS,A02_N40,NOISE,,1000,0100003436,2025,,,,1324.88,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_01,REAL,,3000,0100000582,2025,,,,5536.63,GBP,"Posting date 2025-08-29 (period 8) entered on 2025-09-24, after the period close on 2025-09-05"
+A02_POST_CLOSE_JOURNALS,A02_02,REAL,,1000,0100002868,2025,,,,45110.44,EUR,"Posting date 2025-09-30 (period 9) entered on 2025-10-09, after the period close on 2025-10-07"
+A02_POST_CLOSE_JOURNALS,A02_03,REAL,,1000,0100000675,2025,,,,6117.21,EUR,"Posting date 2025-02-28 (period 2) entered on 2025-03-12, after the period close on 2025-03-07"
+A02_POST_CLOSE_JOURNALS,A02_04,REAL,,1000,0100002903,2025,,,,11134.45,EUR,"Posting date 2025-09-30 (period 9) entered on 2025-10-17, after the period close on 2025-10-07"
+A02_POST_CLOSE_JOURNALS,A02_05,REAL,,1000,0100000715,2025,,,,1855.92,EUR,"Posting date 2025-02-28 (period 2) entered on 2025-03-18, after the period close on 2025-03-07"
+A02_POST_CLOSE_JOURNALS,A02_06,REAL,,1000,0100001641,2025,,,,2290.46,EUR,"Posting date 2025-05-30 (period 5) entered on 2025-06-13, after the period close on 2025-06-06"
+A02_POST_CLOSE_JOURNALS,A02_07,REAL,,2000,0100000744,2025,,,,46721.30,PLN,"Posting date 2025-07-31 (period 7) entered on 2025-08-18, after the period close on 2025-08-07"
+A02_POST_CLOSE_JOURNALS,A02_08,REAL,,3000,0100000153,2025,,,,2143.13,GBP,"Posting date 2025-02-28 (period 2) entered on 2025-03-10, after the period close on 2025-03-07"
+A02_POST_CLOSE_JOURNALS,A02_09,REAL,,1000,0100003236,2025,,,,39077.33,EUR,"Posting date 2025-10-31 (period 10) entered on 2025-11-24, after the period close on 2025-11-07"
+A02_POST_CLOSE_JOURNALS,A02_10,REAL,,1000,0100000663,2025,,,,20006.24,EUR,"Posting date 2025-02-28 (period 2) entered on 2025-03-10, after the period close on 2025-03-07"
+A02_POST_CLOSE_JOURNALS,A02_11,REAL,,2000,0100000971,2025,,,,49592.25,PLN,"Posting date 2025-09-30 (period 9) entered on 2025-10-22, after the period close on 2025-10-07"
+A02_POST_CLOSE_JOURNALS,A02_12,REAL,,2000,0100000849,2025,,,,11332.04,PLN,"Posting date 2025-08-29 (period 8) entered on 2025-09-09, after the period close on 2025-09-05"
+A02_POST_CLOSE_JOURNALS,A02_13,REAL,,1000,0100003159,2025,,,,6007.56,EUR,"Posting date 2025-10-31 (period 10) entered on 2025-11-11, after the period close on 2025-11-07"
+A02_POST_CLOSE_JOURNALS,A02_14,REAL,,1000,0100003152,2025,,,,63457.85,EUR,"Posting date 2025-10-31 (period 10) entered on 2025-11-10, after the period close on 2025-11-07"
+A02_POST_CLOSE_JOURNALS,A02_15,REAL,,1000,0100002556,2025,,,,21232.70,EUR,"Posting date 2025-08-29 (period 8) entered on 2025-09-08, after the period close on 2025-09-05"
+A02_POST_CLOSE_JOURNALS,A02_16,REAL,,2000,0100000733,2025,,,,36060.63,PLN,"Posting date 2025-07-31 (period 7) entered on 2025-08-11, after the period close on 2025-08-07"
+A02_POST_CLOSE_JOURNALS,A02_17,REAL,,3000,0100000645,2025,,,,1226.89,GBP,"Posting date 2025-09-30 (period 9) entered on 2025-10-21, after the period close on 2025-10-07"
+A02_POST_CLOSE_JOURNALS,A02_18,REAL,,1000,0100001677,2025,,,,48307.04,EUR,"Posting date 2025-05-30 (period 5) entered on 2025-06-19, after the period close on 2025-06-06"
+A02_POST_CLOSE_JOURNALS,A02_19,REAL,,3000,0100000644,2025,,,,4193.55,GBP,"Posting date 2025-09-30 (period 9) entered on 2025-10-20, after the period close on 2025-10-07"
+A02_POST_CLOSE_JOURNALS,A02_20,REAL,,1000,0100001019,2025,,,,20876.13,EUR,"Posting date 2025-03-31 (period 3) entered on 2025-04-21, after the period close on 2025-04-07"
+A02_POST_CLOSE_JOURNALS,A02_21,REAL,,1000,0100002565,2025,,,,96552.53,EUR,"Posting date 2025-08-29 (period 8) entered on 2025-09-09, after the period close on 2025-09-05"
+A02_POST_CLOSE_JOURNALS,A02_22,REAL,,1000,0100001013,2025,,,,2923.63,EUR,"Posting date 2025-03-31 (period 3) entered on 2025-04-18, after the period close on 2025-04-07"
+A02_POST_CLOSE_JOURNALS,A02_23,REAL,,2000,0100001179,2025,,,,46554.78,PLN,"Posting date 2025-11-28 (period 11) entered on 2025-12-25, after the period close on 2025-12-05"
+A02_POST_CLOSE_JOURNALS,A02_24,REAL,,1000,0100003492,2025,,,,6792.04,EUR,"Posting date 2025-11-28 (period 11) entered on 2025-12-15, after the period close on 2025-12-05"
+A02_POST_CLOSE_JOURNALS,A02_25,REAL,,1000,0100000414,2025,,,,5140.69,EUR,"Posting date 2025-01-31 (period 1) entered on 2025-02-17, after the period close on 2025-02-07"
+A02_POST_CLOSE_JOURNALS,A02_26,REAL,,3000,0100000522,2025,,,,13866.21,GBP,"Posting date 2025-07-31 (period 7) entered on 2025-08-26, after the period close on 2025-08-07"
+A02_POST_CLOSE_JOURNALS,A02_27,REAL,,1000,0100002002,2025,,,,29327.64,EUR,"Posting date 2025-06-30 (period 6) entered on 2025-07-23, after the period close on 2025-07-07"
+A02_POST_CLOSE_JOURNALS,A02_28,REAL,,2000,0100001088,2025,,,,102241.80,PLN,"Posting date 2025-10-31 (period 10) entered on 2025-11-25, after the period close on 2025-11-07"
+A02_POST_CLOSE_JOURNALS,A02_29,REAL,,2000,0100000731,2025,,,,107199.77,PLN,"Posting date 2025-07-31 (period 7) entered on 2025-08-11, after the period close on 2025-08-07"
+A02_POST_CLOSE_JOURNALS,A02_30,REAL,,3000,0100000357,2025,,,,12509.90,GBP,"Posting date 2025-05-30 (period 5) entered on 2025-06-09, after the period close on 2025-06-06"
+A02_POST_CLOSE_JOURNALS,A02_31,REAL,,1000,0100002610,2025,,,,34129.44,EUR,"Posting date 2025-08-29 (period 8) entered on 2025-09-18, after the period close on 2025-09-05"
+A02_POST_CLOSE_JOURNALS,A02_32,REAL,,2000,0100000131,2025,,,,28463.45,PLN,"Posting date 2025-01-31 (period 1) entered on 2025-02-17, after the period close on 2025-02-07"
+A02_POST_CLOSE_JOURNALS,A02_33,REAL,,1000,0100002574,2025,,,,5104.06,EUR,"Posting date 2025-08-29 (period 8) entered on 2025-09-11, after the period close on 2025-09-05"
+A02_POST_CLOSE_JOURNALS,A02_34,REAL,,2000,0100000848,2025,,,,12847.69,PLN,"Posting date 2025-08-29 (period 8) entered on 2025-09-08, after the period close on 2025-09-05"
+A02_POST_CLOSE_JOURNALS,A02_35,REAL,,2000,0100001062,2025,,,,49205.03,PLN,"Posting date 2025-10-31 (period 10) entered on 2025-11-11, after the period close on 2025-11-07"
+A02_POST_CLOSE_JOURNALS,A02_36,REAL,,2000,0100000846,2025,,,,152389.51,PLN,"Posting date 2025-08-29 (period 8) entered on 2025-09-08, after the period close on 2025-09-05"
+A02_POST_CLOSE_JOURNALS,A02_37,REAL,,2000,0100000632,2025,,,,13591.93,PLN,"Posting date 2025-06-30 (period 6) entered on 2025-07-08, after the period close on 2025-07-07"
+A02_POST_CLOSE_JOURNALS,A02_38,REAL,,2000,0100000254,2025,,,,36868.94,PLN,"Posting date 2025-02-28 (period 2) entered on 2025-03-25, after the period close on 2025-03-07"
+A02_POST_CLOSE_JOURNALS,A02_39,REAL,,1000,0100001307,2025,,,,16886.36,EUR,"Posting date 2025-04-30 (period 4) entered on 2025-05-13, after the period close on 2025-05-07"
+A02_POST_CLOSE_JOURNALS,A02_40,REAL,,2000,0100000751,2025,,,,13722.04,PLN,"Posting date 2025-07-31 (period 7) entered on 2025-08-25, after the period close on 2025-08-07"
+A02_POST_CLOSE_JOURNALS,A02_41,REAL,,1000,0100000398,2025,,,,21714.49,EUR,"Posting date 2025-01-31 (period 1) entered on 2025-02-14, after the period close on 2025-02-07"
+A02_POST_CLOSE_JOURNALS,A02_42,REAL,,2000,0100000145,2025,,,,8183.86,PLN,"Posting date 2025-01-31 (period 1) entered on 2025-02-24, after the period close on 2025-02-07"
+A02_POST_CLOSE_JOURNALS,A02_43,REAL,,1000,0100001606,2025,,,,4431.40,EUR,"Posting date 2025-05-30 (period 5) entered on 2025-06-09, after the period close on 2025-06-06"
+A02_POST_CLOSE_JOURNALS,A02_44,REAL,,1000,0100001687,2025,,,,25256.45,EUR,"Posting date 2025-05-30 (period 5) entered on 2025-06-20, after the period close on 2025-06-06"
+A02_POST_CLOSE_JOURNALS,A02_45,REAL,,2000,0100001080,2025,,,,23382.41,PLN,"Posting date 2025-10-31 (period 10) entered on 2025-11-20, after the period close on 2025-11-07"
+A02_POST_CLOSE_JOURNALS,A02_46,REAL,,1000,0100001977,2025,,,,27864.22,EUR,"Posting date 2025-06-30 (period 6) entered on 2025-07-18, after the period close on 2025-07-07"
+A02_POST_CLOSE_JOURNALS,A02_47,REAL,,1000,0100001632,2025,,,,3693.32,EUR,"Posting date 2025-05-30 (period 5) entered on 2025-06-12, after the period close on 2025-06-06"
+A02_POST_CLOSE_JOURNALS,A02_48,REAL,,2000,0100000346,2025,,,,8628.64,PLN,"Posting date 2025-03-31 (period 3) entered on 2025-04-11, after the period close on 2025-04-07"
+A02_POST_CLOSE_JOURNALS,A02_49,REAL,,1000,0100003491,2025,,,,1540.95,EUR,"Posting date 2025-11-28 (period 11) entered on 2025-12-15, after the period close on 2025-12-05"
+A02_POST_CLOSE_JOURNALS,A02_50,REAL,,1000,0100001299,2025,,,,37423.05,EUR,"Posting date 2025-04-30 (period 4) entered on 2025-05-12, after the period close on 2025-05-07"
+A02_POST_CLOSE_JOURNALS,A02_51,REAL,,1000,0100001600,2025,,,,70481.53,EUR,"Posting date 2025-05-30 (period 5) entered on 2025-06-09, after the period close on 2025-06-06"
+A02_POST_CLOSE_JOURNALS,A02_52,REAL,,1000,0100003189,2025,,,,12318.62,EUR,"Posting date 2025-10-31 (period 10) entered on 2025-11-17, after the period close on 2025-11-07"
+A02_POST_CLOSE_JOURNALS,A02_53,REAL,,2000,0100001265,2025,,,,30991.47,PLN,"Posting date 2025-12-31 (period 12) entered on 2026-01-26, after the period close on 2026-01-21"
+A02_POST_CLOSE_JOURNALS,A02_54,REAL,,2000,0100001263,2025,,,,72550.83,PLN,"Posting date 2025-12-31 (period 12) entered on 2026-01-22, after the period close on 2026-01-21"
+A02_POST_CLOSE_JOURNALS,A02_55,REAL,,1000,0100003716,2025,,,,2978.02,EUR,"Posting date 2025-12-31 (period 12) entered on 2026-01-26, after the period close on 2026-01-21"
+A02_POST_CLOSE_JOURNALS,A02_56,REAL,,1000,0100003710,2025,,,,34356.71,EUR,"Posting date 2025-12-31 (period 12) entered on 2026-01-22, after the period close on 2026-01-21"
+A02_POST_CLOSE_JOURNALS,A02_57,REAL,,1000,0100003723,2025,,,,8087.81,EUR,"Posting date 2025-12-31 (period 12) entered on 2026-01-28, after the period close on 2026-01-21"
+A02_POST_CLOSE_JOURNALS,A02_58,REAL,,1000,0100003724,2025,,,,8541.76,EUR,"Posting date 2025-12-31 (period 12) entered on 2026-01-28, after the period close on 2026-01-21"
+A02_POST_CLOSE_JOURNALS,A02_59,REAL,,2000,0100001268,2025,,,,66399.17,PLN,"Posting date 2025-12-31 (period 12) entered on 2026-01-30, after the period close on 2026-01-21"
+A02_POST_CLOSE_JOURNALS,A02_60,REAL,,1000,0100003726,2025,,,,1942.12,EUR,"Posting date 2025-12-31 (period 12) entered on 2026-01-29, after the period close on 2026-01-21"
+A02_POST_CLOSE_JOURNALS,A02_N01,NOISE,,1000,0100003713,2025,,,,1139.97,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N02,NOISE,,2000,0100001244,2025,,,,29137.62,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N03,NOISE,,1000,0100003717,2025,,,,1335.60,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N04,NOISE,,2000,0100001262,2025,,,,19632.05,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N05,NOISE,,2000,0100001229,2025,,,,2679.31,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N06,NOISE,,1000,0100003725,2025,,,,368.93,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N07,NOISE,,3000,0100000834,2025,,,,1701.85,GBP,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N08,NOISE,,1000,0100003722,2025,,,,105.91,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N09,NOISE,,2000,0100001266,2025,,,,11059.43,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N10,NOISE,,2000,0100001230,2025,,,,1289.93,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N11,NOISE,,1000,0100003707,2025,,,,12358.31,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N12,NOISE,,1000,0100003727,2025,,,,599.57,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N13,NOISE,,2000,0100001264,2025,,,,27056.88,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N14,NOISE,,1000,0100003697,2025,,,,163.07,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N15,NOISE,,1000,0100003720,2025,,,,8195.45,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N16,NOISE,,1000,0100003709,2025,,,,1533.62,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N17,NOISE,,1000,0100003686,2025,,,,1472.46,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N18,NOISE,,1000,0100003705,2025,,,,713.76,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N19,NOISE,,1000,0100003699,2025,,,,4021.46,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N20,NOISE,,1000,0100003715,2025,,,,7424.59,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N21,NOISE,,1000,0100003693,2025,,,,4340.78,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N22,NOISE,,1000,0100003650,2025,,,,628.99,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N23,NOISE,,2000,0100001256,2025,,,,43663.17,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N24,NOISE,,3000,0100000830,2025,,,,2308.06,GBP,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N25,NOISE,,2000,0100001237,2025,,,,16011.52,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N26,NOISE,,3000,0100000833,2025,,,,254.56,GBP,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N27,NOISE,,2000,0100001247,2025,,,,24830.87,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N28,NOISE,,1000,0100003718,2025,,,,2878.59,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N29,NOISE,,1000,0100003672,2025,,,,8459.91,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N30,NOISE,,1000,0100003694,2025,,,,2331.98,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N31,NOISE,,1000,0100003656,2025,,,,1617.43,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N32,NOISE,,3000,0100000832,2025,,,,2398.11,GBP,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N33,NOISE,,2000,0100001267,2025,,,,11614.85,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N34,NOISE,,1000,0100003708,2025,,,,3799.20,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N35,NOISE,,1000,0100003721,2025,,,,6848.10,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N36,NOISE,,1000,0100003714,2025,,,,3520.72,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N37,NOISE,,1000,0100003719,2025,,,,1450.73,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N38,NOISE,,1000,0100003711,2025,,,,1062.62,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N39,NOISE,,2000,0100001269,2025,,,,5194.21,PLN,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
+A02_POST_CLOSE_JOURNALS,A02_N40,NOISE,,1000,0100003712,2025,,,,1324.88,EUR,"Year end adjustment in special period 13, entered before the period 13 close; allowed"
 A04_GOODS_NOT_RECEIVED,A04_01,REAL,,1000,5100001655,2025,0000100309,,2599926,998.87,EUR,"Invoice paid, but no goods receipt was ever posted for the purchase order"
 A04_GOODS_NOT_RECEIVED,A04_02,REAL,,1000,5100005189,2025,0000100059,,RE2559859,2241.48,EUR,"Invoice paid, but no goods receipt was ever posted for the purchase order"
 A04_GOODS_NOT_RECEIVED,A04_03,REAL,,1000,5100004807,2025,0000100309,,2576503,661.64,EUR,"Invoice paid, but no goods receipt was ever posted for the purchase order"
@@ -1068,6 +1068,330 @@ A01_DUPLICATE_INVOICE,A01_25,REAL,CLEARING_NOT_PAYMENT,1000,0150000006,2025,0000
 A06_TEMPORARY_BANK_CHANGE,A06_01,REAL,,3000,2000000810,2025,0000100152,,,10936.74,GBP,Bank account changed the day before payment run 2025-06-05 and changed back the day after; the payment went to an account that is no longer in LFBK
 A06_TEMPORARY_BANK_CHANGE,A06_02,REAL,,1000,2000000980,2025,0000100250,,,8172.80,EUR,Bank account changed the day before payment run 2025-03-18 and changed back the day after; the payment went to an account that is no longer in LFBK
 A06_TEMPORARY_BANK_CHANGE,A06_03,REAL,,2000,2000003211,2025,0000100276,,,58246.65,PLN,Bank account changed the day before payment run 2025-11-11 and changed back the day after; the payment went to an account that is no longer in LFBK
+A10_DUPLICATE_JOURNALS,A10_01,REAL,ORIGINAL,1000,0100003612,2025,,,,18640.00,EUR,"Two users: FMUELLER and CSCHULZ each posted the audit fee for 2025. Same lines, same posting date, two document numbers"
+A10_DUPLICATE_JOURNALS,A10_01,REAL,DUPLICATE,1000,0100003616,2025,,,,18640.00,EUR,"Two users: FMUELLER and CSCHULZ each posted the audit fee for 2025. Same lines, same posting date, two document numbers"
+A10_DUPLICATE_JOURNALS,A10_02,REAL,ORIGINAL,1000,0100000899,2025,,,,10206.76,EUR,"Two users: CSCHULZ and FMUELLER each posted the IT support of the first quarter. Same lines, same posting date, two document numbers"
+A10_DUPLICATE_JOURNALS,A10_02,REAL,DUPLICATE,1000,0100000940,2025,,,,10206.76,EUR,"Two users: CSCHULZ and FMUELLER each posted the IT support of the first quarter. Same lines, same posting date, two document numbers"
+A10_DUPLICATE_JOURNALS,A10_03,REAL,ORIGINAL,1000,0100001441,2025,,,,9720.00,EUR,"Two users: FMUELLER and CSCHULZ each posted the freight of May. Same lines, same posting date, two document numbers"
+A10_DUPLICATE_JOURNALS,A10_03,REAL,DUPLICATE,1000,0100001499,2025,,,,9720.00,EUR,"Two users: FMUELLER and CSCHULZ each posted the freight of May. Same lines, same posting date, two document numbers"
+A10_DUPLICATE_JOURNALS,A10_04,REAL,ORIGINAL,1000,0100002384,2025,,,,10918.52,EUR,"Two users: CSCHULZ and FMUELLER each posted the same correction of an account. Same lines, same posting date, two document numbers"
+A10_DUPLICATE_JOURNALS,A10_04,REAL,DUPLICATE,1000,0100002449,2025,,,,10918.52,EUR,"Two users: CSCHULZ and FMUELLER each posted the same correction of an account. Same lines, same posting date, two document numbers"
+A10_DUPLICATE_JOURNALS,A10_05,REAL,ORIGINAL,1000,0100003000,2025,,,,4740.00,EUR,"Two users: FMUELLER and CSCHULZ each posted the overtime of October. Same lines, same posting date, two document numbers"
+A10_DUPLICATE_JOURNALS,A10_05,REAL,DUPLICATE,1000,0100003041,2025,,,,4740.00,EUR,"Two users: FMUELLER and CSCHULZ each posted the overtime of October. Same lines, same posting date, two document numbers"
+A10_DUPLICATE_JOURNALS,A10_06,REAL,ORIGINAL,1000,0100000638,2025,,,,6029.86,EUR,Same user again: FMUELLER entered the journal a second time about 6 minutes later
+A10_DUPLICATE_JOURNALS,A10_06,REAL,DUPLICATE,1000,0100000639,2025,,,,6029.86,EUR,Same user again: FMUELLER entered the journal a second time about 6 minutes later
+A10_DUPLICATE_JOURNALS,A10_07,REAL,ORIGINAL,1000,0100002158,2025,,,,3035.59,EUR,Same user again: CSCHULZ entered the journal a second time about 14 minutes later
+A10_DUPLICATE_JOURNALS,A10_07,REAL,DUPLICATE,1000,0100002160,2025,,,,3035.59,EUR,Same user again: CSCHULZ entered the journal a second time about 14 minutes later
+A10_DUPLICATE_JOURNALS,A10_08,REAL,ORIGINAL,2000,0100000425,2025,,,,33950.00,PLN,Same user again: KZIELINSKI entered the journal a second time about 9 minutes later
+A10_DUPLICATE_JOURNALS,A10_08,REAL,DUPLICATE,2000,0100000426,2025,,,,33950.00,PLN,Same user again: KZIELINSKI entered the journal a second time about 9 minutes later
+A10_DUPLICATE_JOURNALS,A10_09,REAL,ORIGINAL,3000,0100000754,2025,,,,8650.00,GBP,Same user again: DTAYLOR entered the journal a second time about 23 minutes later
+A10_DUPLICATE_JOURNALS,A10_09,REAL,DUPLICATE,3000,0100000756,2025,,,,8650.00,GBP,Same user again: DTAYLOR entered the journal a second time about 23 minutes later
+A10_DUPLICATE_JOURNALS,A10_10,REAL,ORIGINAL,1000,0100001830,2025,,,,11800.00,EUR,"Lines in another order: the second entry holds the same lines, typed in reverse order"
+A10_DUPLICATE_JOURNALS,A10_10,REAL,DUPLICATE,1000,0100001887,2025,,,,11800.00,EUR,"Lines in another order: the second entry holds the same lines, typed in reverse order"
+A10_DUPLICATE_JOURNALS,A10_11,REAL,ORIGINAL,2000,0100000910,2025,,,,9730.00,PLN,"Lines in another order: the second entry holds the same lines, typed in reverse order"
+A10_DUPLICATE_JOURNALS,A10_11,REAL,DUPLICATE,2000,0100000916,2025,,,,9730.00,PLN,"Lines in another order: the second entry holds the same lines, typed in reverse order"
+A10_DUPLICATE_JOURNALS,A10_12,REAL,ORIGINAL,1000,0100000216,2025,,,,19867.50,EUR,"Lines in another order: the second entry holds the same lines, typed in a different order"
+A10_DUPLICATE_JOURNALS,A10_12,REAL,DUPLICATE,1000,0100000271,2025,,,,19867.50,EUR,"Lines in another order: the second entry holds the same lines, typed in a different order"
+A10_DUPLICATE_JOURNALS,A10_13,REAL,ORIGINAL,1000,0100001199,2025,,,,21300.00,EUR,"Several debits and credits: a journal with 9 debit lines and 3 credit lines, and the whole journal was posted twice"
+A10_DUPLICATE_JOURNALS,A10_13,REAL,DUPLICATE,1000,0100001231,2025,,,,21300.00,EUR,"Several debits and credits: a journal with 9 debit lines and 3 credit lines, and the whole journal was posted twice"
+A10_DUPLICATE_JOURNALS,A10_14,REAL,ORIGINAL,2000,0100000787,2025,,,,67000.00,PLN,"Several debits and credits: a journal with 10 debit lines and 2 credit lines, and the whole journal was posted twice"
+A10_DUPLICATE_JOURNALS,A10_14,REAL,DUPLICATE,2000,0100000797,2025,,,,67000.00,PLN,"Several debits and credits: a journal with 10 debit lines and 2 credit lines, and the whole journal was posted twice"
+A10_DUPLICATE_JOURNALS,A10_15,REAL,ORIGINAL,3000,0100000412,2025,,,,13010.00,GBP,"Several debits and credits: a journal with 5 debit lines and 4 credit lines, and the whole journal was posted twice"
+A10_DUPLICATE_JOURNALS,A10_15,REAL,DUPLICATE,3000,0100000418,2025,,,,13010.00,GBP,"Several debits and credits: a journal with 5 debit lines and 4 credit lines, and the whole journal was posted twice"
+A10_DUPLICATE_JOURNALS,A10_16,REAL,ORIGINAL,1000,0100001440,2025,,,,1527.96,EUR,Automatic tax line: the purchase from the company card statement was entered twice. SAP added the tax line (XAUTO) both times
+A10_DUPLICATE_JOURNALS,A10_16,REAL,DUPLICATE,1000,0100001483,2025,,,,1527.96,EUR,Automatic tax line: the purchase from the company card statement was entered twice. SAP added the tax line (XAUTO) both times
+A10_DUPLICATE_JOURNALS,A10_17,REAL,ORIGINAL,1000,0100003060,2025,,,,892.38,EUR,Automatic tax line: the purchase from the company card statement was entered twice. SAP added the tax line (XAUTO) both times
+A10_DUPLICATE_JOURNALS,A10_17,REAL,DUPLICATE,1000,0100003062,2025,,,,892.38,EUR,Automatic tax line: the purchase from the company card statement was entered twice. SAP added the tax line (XAUTO) both times
+A10_DUPLICATE_JOURNALS,A10_18,REAL,ORIGINAL,1000,0100000852,2025,,,,8730.00,EUR,"Parked and typed: CSCHULZ posted the parked journal (FBV0), and FMUELLER typed the same journal by hand (FB50)"
+A10_DUPLICATE_JOURNALS,A10_18,REAL,DUPLICATE,1000,0100000926,2025,,,,8730.00,EUR,"Parked and typed: CSCHULZ posted the parked journal (FBV0), and FMUELLER typed the same journal by hand (FB50)"
+A10_DUPLICATE_JOURNALS,A10_19,REAL,ORIGINAL,1000,0100002750,2025,,,,6000.00,EUR,"Parked and typed: CSCHULZ posted the parked journal (FBV0), and FMUELLER typed the same journal by hand (FB50)"
+A10_DUPLICATE_JOURNALS,A10_19,REAL,DUPLICATE,1000,0100002787,2025,,,,6000.00,EUR,"Parked and typed: CSCHULZ posted the parked journal (FBV0), and FMUELLER typed the same journal by hand (FB50)"
+A10_DUPLICATE_JOURNALS,A10_20,REAL,ORIGINAL,2000,0100000599,2025,,,,36850.00,PLN,Post with reference: KZIELINSKI copied the journal of the same day (FBR2) and changed nothing
+A10_DUPLICATE_JOURNALS,A10_20,REAL,DUPLICATE,2000,0100000600,2025,,,,36850.00,PLN,Post with reference: KZIELINSKI copied the journal of the same day (FBR2) and changed nothing
+A10_DUPLICATE_JOURNALS,A10_21,REAL,ORIGINAL,3000,0100000214,2025,,,,4249.98,GBP,Post with reference: DTAYLOR copied the journal of the same day (FBR2) and changed nothing
+A10_DUPLICATE_JOURNALS,A10_21,REAL,DUPLICATE,3000,0100000215,2025,,,,4249.98,GBP,Post with reference: DTAYLOR copied the journal of the same day (FBR2) and changed nothing
+A10_DUPLICATE_JOURNALS,A10_22,REAL,ORIGINAL,1000,0100003422,2025,,,,9380.98,EUR,"Upload: the robot RPA_FI01 loaded the same file again after a restart. The transaction code is blank, the reference procedure is BKPFF"
+A10_DUPLICATE_JOURNALS,A10_22,REAL,DUPLICATE,1000,0100003423,2025,,,,9380.98,EUR,"Upload: the robot RPA_FI01 loaded the same file again after a restart. The transaction code is blank, the reference procedure is BKPFF"
+A10_DUPLICATE_JOURNALS,A10_23,REAL,ORIGINAL,2000,0100000221,2025,,,,112277.80,PLN,"Upload: KZIELINSKI loaded the same Excel file twice. The transaction code is blank, the reference procedure is BKPFF"
+A10_DUPLICATE_JOURNALS,A10_23,REAL,DUPLICATE,2000,0100000222,2025,,,,112277.80,PLN,"Upload: KZIELINSKI loaded the same Excel file twice. The transaction code is blank, the reference procedure is BKPFF"
+A10_DUPLICATE_JOURNALS,A10_24,REAL,ORIGINAL,1000,0100002760,2025,,,,1530.00,EUR,"Accrual entered twice: once with FBS1 and once with FB50. Program F.81 reversed the FBS1 journal, with the first day of the next month as posting date. Nobody reversed the FB50 journal, so the cost stays too high"
+A10_DUPLICATE_JOURNALS,A10_24,REAL,DUPLICATE,1000,0100002794,2025,,,,1530.00,EUR,"Accrual entered twice: once with FBS1 and once with FB50. Program F.81 reversed the FBS1 journal, with the first day of the next month as posting date. Nobody reversed the FB50 journal, so the cost stays too high"
+A10_DUPLICATE_JOURNALS,A10_24,REAL,ACCRUAL_REVERSAL,1000,0100002774,2025,,,,1530.00,EUR,"Accrual entered twice: once with FBS1 and once with FB50. Program F.81 reversed the FBS1 journal, with the first day of the next month as posting date. Nobody reversed the FB50 journal, so the cost stays too high"
+A10_DUPLICATE_JOURNALS,A10_25,REAL,ORIGINAL,1000,0100002112,2025,,,,7170.85,EUR,"Corrected by hand: the duplicate was taken out in the next month with an opposite journal (FB50), without a link in SAP"
+A10_DUPLICATE_JOURNALS,A10_25,REAL,DUPLICATE,1000,0100002115,2025,,,,7170.85,EUR,"Corrected by hand: the duplicate was taken out in the next month with an opposite journal (FB50), without a link in SAP"
+A10_DUPLICATE_JOURNALS,A10_25,REAL,CORRECTION,1000,0100002445,2025,,,,7170.85,EUR,Opposite journal that takes the duplicate out
+A10_DUPLICATE_JOURNALS,A10_26,REAL,ORIGINAL,3000,0100000320,2025,,,,4190.00,GBP,"Corrected by hand: the duplicate was taken out in the next month with an opposite journal (FB50), without a link in SAP"
+A10_DUPLICATE_JOURNALS,A10_26,REAL,DUPLICATE,3000,0100000321,2025,,,,4190.00,GBP,"Corrected by hand: the duplicate was taken out in the next month with an opposite journal (FB50), without a link in SAP"
+A10_DUPLICATE_JOURNALS,A10_26,REAL,CORRECTION,3000,0100000417,2025,,,,4190.00,GBP,Opposite journal that takes the duplicate out
+A10_DUPLICATE_JOURNALS,A10_N01,NOISE,REVERSED,1000,0100002432,2025,,,,6460.00,EUR,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N01,NOISE,REVERSAL,1000,0100002433,2025,,,,6460.00,EUR,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N01,NOISE,NEW_ENTRY,1000,0100002434,2025,,,,6460.00,EUR,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N02,NOISE,REVERSED,1000,0100002528,2025,,,,3567.86,EUR,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N02,NOISE,REVERSAL,1000,0100002529,2025,,,,3567.86,EUR,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N02,NOISE,NEW_ENTRY,1000,0100002530,2025,,,,3567.86,EUR,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N03,NOISE,REVERSED,3000,0100000399,2025,,,,2345.07,GBP,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N03,NOISE,REVERSAL,3000,0100000401,2025,,,,2345.07,GBP,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N03,NOISE,NEW_ENTRY,3000,0100000403,2025,,,,2345.07,GBP,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N04,NOISE,REVERSED,1000,0100000879,2025,,,,2858.77,EUR,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N04,NOISE,REVERSAL,1000,0100000882,2025,,,,2858.77,EUR,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N04,NOISE,NEW_ENTRY,1000,0100000886,2025,,,,2858.77,EUR,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N05,NOISE,REVERSED,1000,0100002217,2025,,,,5400.00,EUR,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N05,NOISE,REVERSAL,1000,0100002218,2025,,,,5400.00,EUR,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N05,NOISE,NEW_ENTRY,1000,0100002220,2025,,,,5400.00,EUR,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N06,NOISE,REVERSED,2000,0100001108,2025,,,,19850.00,PLN,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N06,NOISE,REVERSAL,2000,0100001109,2025,,,,19850.00,PLN,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N06,NOISE,NEW_ENTRY,2000,0100001110,2025,,,,19850.00,PLN,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N07,NOISE,REVERSED,3000,0100000345,2025,,,,6140.00,GBP,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N07,NOISE,REVERSAL,3000,0100000346,2025,,,,6140.00,GBP,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N07,NOISE,NEW_ENTRY,3000,0100000347,2025,,,,6140.00,GBP,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N08,NOISE,REVERSED,1000,0100000812,2025,,,,3199.67,EUR,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N08,NOISE,REVERSAL,1000,0100000813,2025,,,,3199.67,EUR,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N08,NOISE,NEW_ENTRY,1000,0100000814,2025,,,,3199.67,EUR,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N09,NOISE,REVERSED,3000,0100000798,2025,,,,1361.25,GBP,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N09,NOISE,REVERSAL,3000,0100000799,2025,,,,1361.25,GBP,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N09,NOISE,NEW_ENTRY,3000,0100000800,2025,,,,1361.25,GBP,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N10,NOISE,REVERSED,3000,0100000669,2025,,,,18810.00,GBP,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N10,NOISE,REVERSAL,3000,0100000670,2025,,,,18810.00,GBP,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N10,NOISE,NEW_ENTRY,3000,0100000672,2025,,,,18810.00,GBP,Reversed with FB08 and entered again with the same lines; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N11,NOISE,REVERSED,2000,0100000818,2025,,,,9451.10,PLN,Reversed with FB08 and entered again with the right cost centre; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N11,NOISE,REVERSAL,2000,0100000819,2025,,,,9451.10,PLN,Reversed with FB08 and entered again with the right cost centre; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N11,NOISE,NEW_ENTRY,2000,0100000820,2025,,,,9451.10,PLN,Reversed with FB08 and entered again with the right cost centre; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N12,NOISE,REVERSED,2000,0100000510,2025,,,,251851.22,PLN,Reversed with FB08 and entered again with the right cost centre; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N12,NOISE,REVERSAL,2000,0100000511,2025,,,,251851.22,PLN,Reversed with FB08 and entered again with the right cost centre; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N12,NOISE,NEW_ENTRY,2000,0100000512,2025,,,,251851.22,PLN,Reversed with FB08 and entered again with the right cost centre; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N13,NOISE,REVERSED,1000,0100002150,2025,,,,1913.86,EUR,Reversed with FB08 and entered again with the right cost centre; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N13,NOISE,REVERSAL,1000,0100002151,2025,,,,1913.86,EUR,Reversed with FB08 and entered again with the right cost centre; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N13,NOISE,NEW_ENTRY,1000,0100002153,2025,,,,1913.86,EUR,Reversed with FB08 and entered again with the right cost centre; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N14,NOISE,REVERSED,1000,0100003690,2025,,,,6080.00,EUR,Reversed with FB08 and entered again with the right cost centre; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N14,NOISE,REVERSAL,1000,0100003691,2025,,,,6080.00,EUR,Reversed with FB08 and entered again with the right cost centre; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N14,NOISE,NEW_ENTRY,1000,0100003692,2025,,,,6080.00,EUR,Reversed with FB08 and entered again with the right cost centre; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N15,NOISE,REVERSED,2000,0100001249,2025,,,,35860.00,PLN,Reversed with FB08 and entered again with the right cost centre; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N15,NOISE,REVERSAL,2000,0100001250,2025,,,,35860.00,PLN,Reversed with FB08 and entered again with the right cost centre; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N15,NOISE,NEW_ENTRY,2000,0100001251,2025,,,,35860.00,PLN,Reversed with FB08 and entered again with the right cost centre; only one journal is left
+A10_DUPLICATE_JOURNALS,A10_N16,NOISE,ENTRY_1,1000,0100002121,2025,,,,6858.60,EUR,Several debits and credits: only the cost centre of one credit line is different
+A10_DUPLICATE_JOURNALS,A10_N16,NOISE,ENTRY_2,1000,0100002122,2025,,,,6858.60,EUR,Several debits and credits: only the cost centre of one credit line is different
+A10_DUPLICATE_JOURNALS,A10_N17,NOISE,ENTRY_1,1000,0100001527,2025,,,,6683.04,EUR,Several debits and credits: only the cost centre of one credit line is different
+A10_DUPLICATE_JOURNALS,A10_N17,NOISE,ENTRY_2,1000,0100001528,2025,,,,6683.04,EUR,Several debits and credits: only the cost centre of one credit line is different
+A10_DUPLICATE_JOURNALS,A10_N18,NOISE,ENTRY_1,3000,0100000729,2025,,,,7680.00,GBP,Several debits and credits: only the cost centre of one credit line is different
+A10_DUPLICATE_JOURNALS,A10_N18,NOISE,ENTRY_2,3000,0100000730,2025,,,,7680.00,GBP,Several debits and credits: only the cost centre of one credit line is different
+A10_DUPLICATE_JOURNALS,A10_N19,NOISE,ENTRY_1,1000,0100003639,2025,,,,9830.00,EUR,Several debits and credits: only the cost centre of one credit line is different
+A10_DUPLICATE_JOURNALS,A10_N19,NOISE,ENTRY_2,1000,0100003640,2025,,,,9830.00,EUR,Several debits and credits: only the cost centre of one credit line is different
+A10_DUPLICATE_JOURNALS,A10_N20,NOISE,ENTRY_1,1000,0100001488,2025,,,,13064.06,EUR,"The cost is shared by two departments: same accounts and amount, but another cost centre"
+A10_DUPLICATE_JOURNALS,A10_N20,NOISE,ENTRY_2,1000,0100001489,2025,,,,13064.06,EUR,"The cost is shared by two departments: same accounts and amount, but another cost centre"
+A10_DUPLICATE_JOURNALS,A10_N21,NOISE,ENTRY_1,2000,0100000829,2025,,,,231830.00,PLN,"The cost is shared by two departments: same accounts and amount, but another cost centre"
+A10_DUPLICATE_JOURNALS,A10_N21,NOISE,ENTRY_2,2000,0100000830,2025,,,,231830.00,PLN,"The cost is shared by two departments: same accounts and amount, but another cost centre"
+A10_DUPLICATE_JOURNALS,A10_N22,NOISE,ENTRY_1,2000,0100001114,2025,,,,19700.00,PLN,"The cost is shared by two departments: same accounts and amount, but another cost centre"
+A10_DUPLICATE_JOURNALS,A10_N22,NOISE,ENTRY_2,2000,0100001116,2025,,,,19700.00,PLN,"The cost is shared by two departments: same accounts and amount, but another cost centre"
+A10_DUPLICATE_JOURNALS,A10_N23,NOISE,ENTRY_1,3000,0100000698,2025,,,,7910.00,GBP,"The cost is shared by two departments: same accounts and amount, but another cost centre"
+A10_DUPLICATE_JOURNALS,A10_N23,NOISE,ENTRY_2,3000,0100000699,2025,,,,7910.00,GBP,"The cost is shared by two departments: same accounts and amount, but another cost centre"
+A10_DUPLICATE_JOURNALS,A10_N24,NOISE,ENTRY_1,2000,0100001233,2025,,,,132030.00,PLN,"The cost is shared by two departments: same accounts and amount, but another cost centre"
+A10_DUPLICATE_JOURNALS,A10_N24,NOISE,ENTRY_2,2000,0100001234,2025,,,,132030.00,PLN,"The cost is shared by two departments: same accounts and amount, but another cost centre"
+A10_DUPLICATE_JOURNALS,A10_N25,NOISE,ENTRY_1,1000,0100002805,2025,,,,39192.52,EUR,"The cost is shared by two departments: same accounts and amount, but another cost centre"
+A10_DUPLICATE_JOURNALS,A10_N25,NOISE,ENTRY_2,1000,0100002806,2025,,,,39192.52,EUR,"The cost is shared by two departments: same accounts and amount, but another cost centre"
+A10_DUPLICATE_JOURNALS,A10_N26,NOISE,ENTRY_1,1000,0100002756,2025,,,,4527.33,EUR,"Several debits and credits: same accounts, cost centres and total, but the amounts of two credit lines are swapped"
+A10_DUPLICATE_JOURNALS,A10_N26,NOISE,ENTRY_2,1000,0100002758,2025,,,,4527.33,EUR,"Several debits and credits: same accounts, cost centres and total, but the amounts of two credit lines are swapped"
+A10_DUPLICATE_JOURNALS,A10_N27,NOISE,ENTRY_1,1000,0100002812,2025,,,,15216.41,EUR,"Several debits and credits: same accounts, cost centres and total, but the amounts of two credit lines are swapped"
+A10_DUPLICATE_JOURNALS,A10_N27,NOISE,ENTRY_2,1000,0100002813,2025,,,,15216.41,EUR,"Several debits and credits: same accounts, cost centres and total, but the amounts of two credit lines are swapped"
+A10_DUPLICATE_JOURNALS,A10_N28,NOISE,ENTRY_1,3000,0100000079,2025,,,,11577.05,GBP,"Several debits and credits: same accounts, cost centres and total, but the amounts of two credit lines are swapped"
+A10_DUPLICATE_JOURNALS,A10_N28,NOISE,ENTRY_2,3000,0100000080,2025,,,,11577.05,GBP,"Several debits and credits: same accounts, cost centres and total, but the amounts of two credit lines are swapped"
+A10_DUPLICATE_JOURNALS,A10_N29,NOISE,ENTRY_1,1000,0100001804,2025,,,,5115.25,EUR,"Several debits and credits: same accounts, cost centres and total, but the amounts of two credit lines are swapped"
+A10_DUPLICATE_JOURNALS,A10_N29,NOISE,ENTRY_2,1000,0100001805,2025,,,,5115.25,EUR,"Several debits and credits: same accounts, cost centres and total, but the amounts of two credit lines are swapped"
+A10_DUPLICATE_JOURNALS,A10_N30,NOISE,ENTRY_1,1000,0100000342,2025,,,,5380.33,EUR,"Same accounts, same amounts and same total, but the amounts belong to the other account"
+A10_DUPLICATE_JOURNALS,A10_N30,NOISE,ENTRY_2,1000,0100000343,2025,,,,5380.33,EUR,"Same accounts, same amounts and same total, but the amounts belong to the other account"
+A10_DUPLICATE_JOURNALS,A10_N31,NOISE,ENTRY_1,1000,0100002509,2025,,,,15000.00,EUR,"Same accounts, same amounts and same total, but the amounts belong to the other account"
+A10_DUPLICATE_JOURNALS,A10_N31,NOISE,ENTRY_2,1000,0100002510,2025,,,,15000.00,EUR,"Same accounts, same amounts and same total, but the amounts belong to the other account"
+A10_DUPLICATE_JOURNALS,A10_N32,NOISE,ENTRY_1,1000,0100000916,2025,,,,4552.28,EUR,"Same accounts, same amounts and same total, but the amounts belong to the other account"
+A10_DUPLICATE_JOURNALS,A10_N32,NOISE,ENTRY_2,1000,0100000918,2025,,,,4552.28,EUR,"Same accounts, same amounts and same total, but the amounts belong to the other account"
+A10_DUPLICATE_JOURNALS,A10_N33,NOISE,ENTRY_1,3000,0100000543,2025,,,,1855.17,GBP,"Same accounts, same amounts and same total, but the amounts belong to the other account"
+A10_DUPLICATE_JOURNALS,A10_N33,NOISE,ENTRY_2,3000,0100000544,2025,,,,1855.17,GBP,"Same accounts, same amounts and same total, but the amounts belong to the other account"
+A10_DUPLICATE_JOURNALS,A10_N34,NOISE,ENTRY_1,1000,0100002487,2025,,,,7480.00,EUR,"Same accounts, same amounts and same total, but the amounts belong to the other account"
+A10_DUPLICATE_JOURNALS,A10_N34,NOISE,ENTRY_2,1000,0100002488,2025,,,,7480.00,EUR,"Same accounts, same amounts and same total, but the amounts belong to the other account"
+A10_DUPLICATE_JOURNALS,A10_N35,NOISE,ENTRY_1,1000,0100002390,2025,,,,3688.51,EUR,"Same accounts, same amounts and same total, but the amounts belong to the other account"
+A10_DUPLICATE_JOURNALS,A10_N35,NOISE,ENTRY_2,1000,0100002393,2025,,,,3688.51,EUR,"Same accounts, same amounts and same total, but the amounts belong to the other account"
+A10_DUPLICATE_JOURNALS,A10_N36,NOISE,MONTH_01,1000,0100000226,2025,,,,4189.82,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N36,NOISE,MONTH_02,1000,0100000560,2025,,,,4189.82,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N36,NOISE,MONTH_03,1000,0100000821,2025,,,,4189.82,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N36,NOISE,MONTH_04,1000,0100001211,2025,,,,4189.82,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N36,NOISE,MONTH_05,1000,0100001482,2025,,,,4189.82,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N36,NOISE,MONTH_06,1000,0100001763,2025,,,,4189.82,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N36,NOISE,MONTH_07,1000,0100002090,2025,,,,4189.82,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N36,NOISE,MONTH_08,1000,0100002443,2025,,,,4189.82,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N36,NOISE,MONTH_09,1000,0100002824,2025,,,,4189.82,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N36,NOISE,MONTH_10,1000,0100003034,2025,,,,4189.82,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N36,NOISE,MONTH_11,1000,0100003362,2025,,,,4189.82,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N36,NOISE,MONTH_12,1000,0100003608,2025,,,,4189.82,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N37,NOISE,MONTH_01,1000,0100000264,2025,,,,1310.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N37,NOISE,MONTH_02,1000,0100000549,2025,,,,1310.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N37,NOISE,MONTH_03,1000,0100000929,2025,,,,1310.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N37,NOISE,MONTH_04,1000,0100001135,2025,,,,1310.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N37,NOISE,MONTH_05,1000,0100001491,2025,,,,1310.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N37,NOISE,MONTH_06,1000,0100001813,2025,,,,1310.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N37,NOISE,MONTH_07,1000,0100002094,2025,,,,1310.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N37,NOISE,MONTH_08,1000,0100002392,2025,,,,1310.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N37,NOISE,MONTH_09,1000,0100002817,2025,,,,1310.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N37,NOISE,MONTH_10,1000,0100003035,2025,,,,1310.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N37,NOISE,MONTH_11,1000,0100003367,2025,,,,1310.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N37,NOISE,MONTH_12,1000,0100003614,2025,,,,1310.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N38,NOISE,MONTH_01,1000,0100000239,2025,,,,2038.51,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N38,NOISE,MONTH_02,1000,0100000550,2025,,,,2038.51,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N38,NOISE,MONTH_03,1000,0100000818,2025,,,,2038.51,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N38,NOISE,MONTH_04,1000,0100001194,2025,,,,2038.51,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N38,NOISE,MONTH_05,1000,0100001511,2025,,,,2038.51,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N38,NOISE,MONTH_06,1000,0100001833,2025,,,,2038.51,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N38,NOISE,MONTH_07,1000,0100002126,2025,,,,2038.51,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N38,NOISE,MONTH_08,1000,0100002397,2025,,,,2038.51,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N38,NOISE,MONTH_09,1000,0100002753,2025,,,,2038.51,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N38,NOISE,MONTH_10,1000,0100003043,2025,,,,2038.51,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N38,NOISE,MONTH_11,1000,0100003368,2025,,,,2038.51,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N38,NOISE,MONTH_12,1000,0100003603,2025,,,,2038.51,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N39,NOISE,MONTH_01,1000,0100000213,2025,,,,7855.03,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N39,NOISE,MONTH_02,1000,0100000556,2025,,,,7855.03,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N39,NOISE,MONTH_03,1000,0100000933,2025,,,,7855.03,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N39,NOISE,MONTH_04,1000,0100001193,2025,,,,7855.03,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N39,NOISE,MONTH_05,1000,0100001492,2025,,,,7855.03,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N39,NOISE,MONTH_06,1000,0100001817,2025,,,,7855.03,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N39,NOISE,MONTH_07,1000,0100002129,2025,,,,7855.03,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N39,NOISE,MONTH_08,1000,0100002396,2025,,,,7855.03,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N39,NOISE,MONTH_09,1000,0100002726,2025,,,,7855.03,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N39,NOISE,MONTH_10,1000,0100003003,2025,,,,7855.03,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N39,NOISE,MONTH_11,1000,0100003314,2025,,,,7855.03,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N39,NOISE,MONTH_12,1000,0100003602,2025,,,,7855.03,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N40,NOISE,MONTH_01,1000,0100000227,2025,,,,3071.28,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N40,NOISE,MONTH_02,1000,0100000562,2025,,,,3071.28,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N40,NOISE,MONTH_03,1000,0100000925,2025,,,,3071.28,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N40,NOISE,MONTH_04,1000,0100001210,2025,,,,3071.28,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N40,NOISE,MONTH_05,1000,0100001484,2025,,,,3071.28,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N40,NOISE,MONTH_06,1000,0100001772,2025,,,,3071.28,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N40,NOISE,MONTH_07,1000,0100002083,2025,,,,3071.28,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N40,NOISE,MONTH_08,1000,0100002410,2025,,,,3071.28,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N40,NOISE,MONTH_09,1000,0100002773,2025,,,,3071.28,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N40,NOISE,MONTH_10,1000,0100003050,2025,,,,3071.28,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N40,NOISE,MONTH_11,1000,0100003324,2025,,,,3071.28,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N40,NOISE,MONTH_12,1000,0100003585,2025,,,,3071.28,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N41,NOISE,MONTH_01,1000,0100000230,2025,,,,780.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N41,NOISE,MONTH_02,1000,0100000554,2025,,,,780.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N41,NOISE,MONTH_03,1000,0100000855,2025,,,,780.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N41,NOISE,MONTH_04,1000,0100001200,2025,,,,780.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N41,NOISE,MONTH_05,1000,0100001456,2025,,,,780.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N41,NOISE,MONTH_06,1000,0100001814,2025,,,,780.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N41,NOISE,MONTH_07,1000,0100002108,2025,,,,780.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N41,NOISE,MONTH_08,1000,0100002436,2025,,,,780.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N41,NOISE,MONTH_09,1000,0100002791,2025,,,,780.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N41,NOISE,MONTH_10,1000,0100003002,2025,,,,780.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N41,NOISE,MONTH_11,1000,0100003330,2025,,,,780.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N41,NOISE,MONTH_12,1000,0100003601,2025,,,,780.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N42,NOISE,MONTH_01,1000,0100000260,2025,,,,6970.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N42,NOISE,MONTH_02,1000,0100000555,2025,,,,6970.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N42,NOISE,MONTH_03,1000,0100000860,2025,,,,6970.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N42,NOISE,MONTH_04,1000,0100001186,2025,,,,6970.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N42,NOISE,MONTH_05,1000,0100001485,2025,,,,6970.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N42,NOISE,MONTH_06,1000,0100001816,2025,,,,6970.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N42,NOISE,MONTH_07,1000,0100002088,2025,,,,6970.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N42,NOISE,MONTH_08,1000,0100002448,2025,,,,6970.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N42,NOISE,MONTH_09,1000,0100002826,2025,,,,6970.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N42,NOISE,MONTH_10,1000,0100003005,2025,,,,6970.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N42,NOISE,MONTH_11,1000,0100003328,2025,,,,6970.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N42,NOISE,MONTH_12,1000,0100003610,2025,,,,6970.00,EUR,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N43,NOISE,MONTH_01,2000,0100000079,2025,,,,7410.86,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N43,NOISE,MONTH_02,2000,0100000187,2025,,,,7410.86,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N43,NOISE,MONTH_03,2000,0100000315,2025,,,,7410.86,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N43,NOISE,MONTH_04,2000,0100000416,2025,,,,7410.86,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N43,NOISE,MONTH_05,2000,0100000473,2025,,,,7410.86,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N43,NOISE,MONTH_06,2000,0100000595,2025,,,,7410.86,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N43,NOISE,MONTH_07,2000,0100000692,2025,,,,7410.86,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N43,NOISE,MONTH_08,2000,0100000798,2025,,,,7410.86,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N43,NOISE,MONTH_09,2000,0100000905,2025,,,,7410.86,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N43,NOISE,MONTH_10,2000,0100001013,2025,,,,7410.86,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N43,NOISE,MONTH_11,2000,0100001115,2025,,,,7410.86,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N43,NOISE,MONTH_12,2000,0100001208,2025,,,,7410.86,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N44,NOISE,MONTH_01,2000,0100000072,2025,,,,13308.85,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N44,NOISE,MONTH_02,2000,0100000176,2025,,,,13308.85,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N44,NOISE,MONTH_03,2000,0100000325,2025,,,,13308.85,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N44,NOISE,MONTH_04,2000,0100000385,2025,,,,13308.85,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N44,NOISE,MONTH_05,2000,0100000471,2025,,,,13308.85,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N44,NOISE,MONTH_06,2000,0100000617,2025,,,,13308.85,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N44,NOISE,MONTH_07,2000,0100000694,2025,,,,13308.85,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N44,NOISE,MONTH_08,2000,0100000783,2025,,,,13308.85,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N44,NOISE,MONTH_09,2000,0100000924,2025,,,,13308.85,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N44,NOISE,MONTH_10,2000,0100000998,2025,,,,13308.85,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N44,NOISE,MONTH_11,2000,0100001129,2025,,,,13308.85,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N44,NOISE,MONTH_12,2000,0100001211,2025,,,,13308.85,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N45,NOISE,MONTH_01,2000,0100000074,2025,,,,2740.00,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N45,NOISE,MONTH_02,2000,0100000169,2025,,,,2740.00,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N45,NOISE,MONTH_03,2000,0100000317,2025,,,,2740.00,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N45,NOISE,MONTH_04,2000,0100000412,2025,,,,2740.00,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N45,NOISE,MONTH_05,2000,0100000468,2025,,,,2740.00,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N45,NOISE,MONTH_06,2000,0100000616,2025,,,,2740.00,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N45,NOISE,MONTH_07,2000,0100000673,2025,,,,2740.00,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N45,NOISE,MONTH_08,2000,0100000782,2025,,,,2740.00,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N45,NOISE,MONTH_09,2000,0100000906,2025,,,,2740.00,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N45,NOISE,MONTH_10,2000,0100001029,2025,,,,2740.00,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N45,NOISE,MONTH_11,2000,0100001131,2025,,,,2740.00,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N45,NOISE,MONTH_12,2000,0100001201,2025,,,,2740.00,PLN,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N46,NOISE,MONTH_01,3000,0100000059,2025,,,,2429.82,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N46,NOISE,MONTH_02,3000,0100000131,2025,,,,2429.82,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N46,NOISE,MONTH_03,3000,0100000190,2025,,,,2429.82,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N46,NOISE,MONTH_04,3000,0100000267,2025,,,,2429.82,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N46,NOISE,MONTH_05,3000,0100000311,2025,,,,2429.82,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N46,NOISE,MONTH_06,3000,0100000423,2025,,,,2429.82,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N46,NOISE,MONTH_07,3000,0100000467,2025,,,,2429.82,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N46,NOISE,MONTH_08,3000,0100000529,2025,,,,2429.82,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N46,NOISE,MONTH_09,3000,0100000615,2025,,,,2429.82,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N46,NOISE,MONTH_10,3000,0100000688,2025,,,,2429.82,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N46,NOISE,MONTH_11,3000,0100000749,2025,,,,2429.82,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N46,NOISE,MONTH_12,3000,0100000797,2025,,,,2429.82,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N47,NOISE,MONTH_01,3000,0100000050,2025,,,,1762.60,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N47,NOISE,MONTH_02,3000,0100000134,2025,,,,1762.60,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N47,NOISE,MONTH_03,3000,0100000202,2025,,,,1762.60,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N47,NOISE,MONTH_04,3000,0100000272,2025,,,,1762.60,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N47,NOISE,MONTH_05,3000,0100000309,2025,,,,1762.60,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N47,NOISE,MONTH_06,3000,0100000384,2025,,,,1762.60,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N47,NOISE,MONTH_07,3000,0100000466,2025,,,,1762.60,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N47,NOISE,MONTH_08,3000,0100000540,2025,,,,1762.60,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N47,NOISE,MONTH_09,3000,0100000598,2025,,,,1762.60,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N47,NOISE,MONTH_10,3000,0100000675,2025,,,,1762.60,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N47,NOISE,MONTH_11,3000,0100000731,2025,,,,1762.60,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N47,NOISE,MONTH_12,3000,0100000791,2025,,,,1762.60,GBP,Monthly series: the same journal once in each month
+A10_DUPLICATE_JOURNALS,A10_N48,NOISE,ENTRY_1,1000,0100000823,2025,,,,5237.32,EUR,Clearing with F-04 where SAP created every line (XAUTO on all lines): not a manual journal
+A10_DUPLICATE_JOURNALS,A10_N48,NOISE,ENTRY_2,1000,0100000824,2025,,,,5237.32,EUR,Clearing with F-04 where SAP created every line (XAUTO on all lines): not a manual journal
+A10_DUPLICATE_JOURNALS,A10_N49,NOISE,ENTRY_1,2000,0100000577,2025,,,,20178.77,PLN,Clearing with F-04 where SAP created every line (XAUTO on all lines): not a manual journal
+A10_DUPLICATE_JOURNALS,A10_N49,NOISE,ENTRY_2,2000,0100000578,2025,,,,20178.77,PLN,Clearing with F-04 where SAP created every line (XAUTO on all lines): not a manual journal
+A10_DUPLICATE_JOURNALS,A10_N50,NOISE,ENTRY_1,3000,0100000610,2025,,,,10280.00,GBP,Clearing with F-04 where SAP created every line (XAUTO on all lines): not a manual journal
+A10_DUPLICATE_JOURNALS,A10_N50,NOISE,ENTRY_2,3000,0100000611,2025,,,,10280.00,GBP,Clearing with F-04 where SAP created every line (XAUTO on all lines): not a manual journal
+A10_DUPLICATE_JOURNALS,A10_N51,NOISE,ENTRY_1,1000,0100001091,2025,,,,5310.00,EUR,"Payroll posting of two payroll areas with the same number of people. The transaction code is blank, but the reference procedure HRPAY shows that payroll made it: not a manual journal"
+A10_DUPLICATE_JOURNALS,A10_N51,NOISE,ENTRY_2,1000,0100001092,2025,,,,5310.00,EUR,"Payroll posting of two payroll areas with the same number of people. The transaction code is blank, but the reference procedure HRPAY shows that payroll made it: not a manual journal"
+A10_DUPLICATE_JOURNALS,A10_N52,NOISE,ENTRY_1,1000,0100002351,2025,,,,5445.00,EUR,"Payroll posting of two payroll areas with the same number of people. The transaction code is blank, but the reference procedure HRPAY shows that payroll made it: not a manual journal"
+A10_DUPLICATE_JOURNALS,A10_N52,NOISE,ENTRY_2,1000,0100002352,2025,,,,5445.00,EUR,"Payroll posting of two payroll areas with the same number of people. The transaction code is blank, but the reference procedure HRPAY shows that payroll made it: not a manual journal"
+A10_DUPLICATE_JOURNALS,A10_N53,NOISE,ENTRY_1,1000,0100003278,2025,,,,5355.00,EUR,"Payroll posting of two payroll areas with the same number of people. The transaction code is blank, but the reference procedure HRPAY shows that payroll made it: not a manual journal"
+A10_DUPLICATE_JOURNALS,A10_N53,NOISE,ENTRY_2,1000,0100003279,2025,,,,5355.00,EUR,"Payroll posting of two payroll areas with the same number of people. The transaction code is blank, but the reference procedure HRPAY shows that payroll made it: not a manual journal"
+A10_DUPLICATE_JOURNALS,A10_P01,OTHER_DATE,ENTRY_1,1000,0100000358,2025,,,,2783.72,EUR,"Posted twice in one period with different posting dates: outside the rule, only counted"
+A10_DUPLICATE_JOURNALS,A10_P01,OTHER_DATE,ENTRY_2,1000,0100000469,2025,,,,2783.72,EUR,"Posted twice in one period with different posting dates: outside the rule, only counted"
+A10_DUPLICATE_JOURNALS,A10_P02,OTHER_DATE,ENTRY_1,1000,0100001603,2025,,,,3255.14,EUR,"Posted twice in one period with different posting dates: outside the rule, only counted"
+A10_DUPLICATE_JOURNALS,A10_P02,OTHER_DATE,ENTRY_2,1000,0100001688,2025,,,,3255.14,EUR,"Posted twice in one period with different posting dates: outside the rule, only counted"
+A10_DUPLICATE_JOURNALS,A10_P03,OTHER_DATE,ENTRY_1,2000,0100000949,2025,,,,9060.00,PLN,"Posted twice in one period with different posting dates: outside the rule, only counted"
+A10_DUPLICATE_JOURNALS,A10_P03,OTHER_DATE,ENTRY_2,2000,0100000973,2025,,,,9060.00,PLN,"Posted twice in one period with different posting dates: outside the rule, only counted"
+A10_DUPLICATE_JOURNALS,A10_P04,OTHER_DATE,ENTRY_1,3000,0100000222,2025,,,,2337.72,GBP,"Posted twice in one period with different posting dates: outside the rule, only counted"
+A10_DUPLICATE_JOURNALS,A10_P04,OTHER_DATE,ENTRY_2,3000,0100000229,2025,,,,2337.72,GBP,"Posted twice in one period with different posting dates: outside the rule, only counted"
+A10_DUPLICATE_JOURNALS,A10_L01,LOOK_ALIKE,ENTRY_1,1000,0100002712,2025,,,,2110.00,EUR,"Two months on one day: the entry for August was missing and was posted together with September. Clear it: the texts name two months, one meter reading each"
+A10_DUPLICATE_JOURNALS,A10_L01,LOOK_ALIKE,ENTRY_2,1000,0100002713,2025,,,,2110.00,EUR,"Two months on one day: the entry for August was missing and was posted together with September. Clear it: the texts name two months, one meter reading each"
+A10_DUPLICATE_JOURNALS,A10_L02,LOOK_ALIKE,ENTRY_1,2000,0100000513,2025,,,,8340.00,PLN,"Two months on one day: April was missing and was posted together with May. Clear it: the texts name two months, one contract"
+A10_DUPLICATE_JOURNALS,A10_L02,LOOK_ALIKE,ENTRY_2,2000,0100000514,2025,,,,8340.00,PLN,"Two months on one day: April was missing and was posted together with May. Clear it: the texts name two months, one contract"
+A10_DUPLICATE_JOURNALS,A10_L03,LOOK_ALIKE,ENTRY_1,3000,0100000810,2025,,,,3158.55,GBP,Two months on one day: November was missing and was posted together with December. Clear it: the texts name two months
+A10_DUPLICATE_JOURNALS,A10_L03,LOOK_ALIKE,ENTRY_2,3000,0100000811,2025,,,,3158.55,GBP,Two months on one day: November was missing and was posted together with December. Clear it: the texts name two months
+A10_DUPLICATE_JOURNALS,A10_L04,LOOK_ALIKE,ENTRY_1,1000,0100001235,2025,,,,4160.73,EUR,"Two equal parts: the fee was agreed in two equal parts, both due in this month. Clear it: the contract names two parts"
+A10_DUPLICATE_JOURNALS,A10_L04,LOOK_ALIKE,ENTRY_2,1000,0100001236,2025,,,,4160.73,EUR,"Two equal parts: the fee was agreed in two equal parts, both due in this month. Clear it: the contract names two parts"
+A10_DUPLICATE_JOURNALS,A10_L05,LOOK_ALIKE,ENTRY_1,1000,0100003312,2025,,,,1171.79,EUR,Two equal parts: the project was accrued in two equal parts. Clear it: the project plan names two parts
+A10_DUPLICATE_JOURNALS,A10_L05,LOOK_ALIKE,ENTRY_2,1000,0100003313,2025,,,,1171.79,EUR,Two equal parts: the project was accrued in two equal parts. Clear it: the project plan names two parts
+A10_DUPLICATE_JOURNALS,A10_L06,LOOK_ALIKE,ENTRY_1,1000,0100000861,2025,,,,5060.17,EUR,Two machines: the same fixed price repair on two press lines of one department. Clear it: two work reports
+A10_DUPLICATE_JOURNALS,A10_L06,LOOK_ALIKE,ENTRY_2,1000,0100000862,2025,,,,5060.17,EUR,Two machines: the same fixed price repair on two press lines of one department. Clear it: two work reports
+A10_DUPLICATE_JOURNALS,A10_L07,LOOK_ALIKE,ENTRY_1,2000,0100000690,2025,,,,25607.59,PLN,Two machines: the same fixed price service for two welding robots. Clear it: two service reports
+A10_DUPLICATE_JOURNALS,A10_L07,LOOK_ALIKE,ENTRY_2,2000,0100000691,2025,,,,25607.59,PLN,Two machines: the same fixed price service for two welding robots. Clear it: two service reports
+A10_DUPLICATE_JOURNALS,A10_L08,LOOK_ALIKE,ENTRY_1,1000,0100002400,2025,,,,7999.20,EUR,Two machines: the same fixed price inspection of two cranes. Clear it: two inspection reports
+A10_DUPLICATE_JOURNALS,A10_L08,LOOK_ALIKE,ENTRY_2,1000,0100002401,2025,,,,7999.20,EUR,Two machines: the same fixed price inspection of two cranes. Clear it: two inspection reports
+A10_DUPLICATE_JOURNALS,A10_L09,LOOK_ALIKE,ENTRY_1,1000,0100003074,2025,,,,2720.00,EUR,Two groups: the same seminar at the same price for two groups of one department. Clear it: two lists of participants
+A10_DUPLICATE_JOURNALS,A10_L09,LOOK_ALIKE,ENTRY_2,1000,0100003075,2025,,,,2720.00,EUR,Two groups: the same seminar at the same price for two groups of one department. Clear it: two lists of participants
+A10_DUPLICATE_JOURNALS,A10_L10,LOOK_ALIKE,ENTRY_1,3000,0100000138,2025,,,,5936.98,GBP,Two groups: the same training at the same price for two groups of one department. Clear it: two lists of participants
+A10_DUPLICATE_JOURNALS,A10_L10,LOOK_ALIKE,ENTRY_2,3000,0100000139,2025,,,,5936.98,GBP,Two groups: the same training at the same price for two groups of one department. Clear it: two lists of participants
 A01_DUPLICATE_INVOICE,A01_L41,LOOK_ALIKE,INVOICE_1,1000,5100008833,2025,0000100234,,SI12604,534.85,EUR,"Swapped digits by chance: two invoices of the same vendor at the same amount within 90 days whose running numbers SI12604 and SI12640 differ by two swapped characters; it arose by chance in the generated data. Clear it: different periods or deliveries, and the numbers fit the supplier's sequence."
 A01_DUPLICATE_INVOICE,A01_L41,LOOK_ALIKE,INVOICE_2,1000,5100009140,2025,0000100234,,SI12640,534.85,EUR,"Swapped digits by chance: two invoices of the same vendor at the same amount within 90 days whose running numbers SI12604 and SI12640 differ by two swapped characters; it arose by chance in the generated data. Clear it: different periods or deliveries, and the numbers fit the supplier's sequence."
 A01_DUPLICATE_INVOICE,A01_L42,LOOK_ALIKE,INVOICE_1,1000,5100003161,2025,0000100306,,SI53201,84.49,EUR,"Swapped digits by chance: two invoices of the same vendor at the same amount within 90 days whose running numbers SI53201 and SI53210 differ by two swapped characters; it arose by chance in the generated data. Clear it: different periods or deliveries, and the numbers fit the supplier's sequence."

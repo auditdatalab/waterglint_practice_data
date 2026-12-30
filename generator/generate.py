@@ -1498,6 +1498,456 @@ for i, (l, k) in enumerate(a06):
     key("A06_TEMPORARY_BANK_CHANGE", f"A06_{i+1:02d}", "REAL",
         f"Bank account changed the day before payment run {k[2]} and changed back the day after; the payment went to an account "
         f"that is no longer in LFBK", doc=p, lifnr=l, bukrs=k[0])
+# ---------------------------------------------------------------- A10: duplicate manual journals (version 1.5, Lab 2)
+# Manual journals posted twice, with harmless repeats a good test must not flag and honest pairs a reviewer clears.
+# Built from public SAP documentation and general audit practice; every count, amount and text is invented.
+# The block draws from its own random stream, so invoices, payments and all earlier findings stay as in version 1.4.
+R_main, R = R, random.Random(SEED + 600)
+A10 = "A10_DUPLICATE_JOURNALS"
+PL = ("4", "5")                                        # accounts with a cost centre start with 4 or 5
+
+def gl(bk, lines, budat, cpudt, cputm, usnam, tcode="FB50", text="", bldat=None, awtyp=None, stodt=""):
+    """GL journal from typed lines: (side, account, amount, cost centre, line text[, tax code[, automatic line]])."""
+    d0 = new_doc(BUKRS=bk, BLART="SA", BLDAT=bldat or budat, BUDAT=budat, CPUDT=cpudt, CPUTM=cputm, USNAM=usnam, TCODE=tcode,
+                 kind="je", pay="never", BKTXT=text[:25], AWTYP=awtyp, STODT=stodt)
+    for ln in lines:
+        side, acc, amt, kst, txt = ln[:5]
+        d0["lines"].append(dict(BSCHL="40" if side == "S" else "50", KOART="S", SHKZG=side, amt=amt, HKONT=acc, KOSTL=kst,
+                                SGTXT=txt[:50], MWSKZ=ln[5] if len(ln) > 5 else "", XAUTO=ln[6] if len(ln) > 6 else ""))
+    assert sum(x["amt"] * (1 if x["SHKZG"] == "S" else -1) for x in d0["lines"]) == 0
+    return d0
+
+def a10_amount(bk, median=6000, sigma=0.9, lo=600, hi=80000):
+    """Journal amount: about half are estimates rounded to 10, the others exact to the cent."""
+    a = lognormal_amount(median * FX[bk], sigma, lo * FX[bk], hi * FX[bk])
+    return a // 1000 * 1000 if R.random() < 0.5 else a
+
+def hm(sec):
+    return f"{sec//3600:02d}:{sec%3600//60:02d}:{sec%60:02d}"
+
+HOLIDAYS = {D(2025, 1, 1), D(2025, 4, 18), D(2025, 4, 21), D(2025, 5, 1), D(2025, 12, 25), D(2025, 12, 26), D(2026, 1, 1)}
+def open_day(x):
+    """The planted journals are not entered on weekends and the main public holidays."""
+    while x.weekday() >= 5 or x in HOLIDAYS:
+        x += ONE
+    return x
+
+def month_end(m, days=None):
+    """Posting date on the last working day, entry date between the last working days and the close of the period."""
+    b = workdays(2025, m)[-1]
+    e = CLOSE[m] - ONE if days is None else min(b + dt.timedelta(days=days), CLOSE[m] - ONE)
+    return b, open_day(rand_workday(b, e))
+
+def later(day, m, lo=1, hi=2):
+    """A later working day, still before the close of period m."""
+    x = open_day(day + dt.timedelta(days=R.randint(lo, hi)))
+    return x if x < CLOSE[m] else day
+
+def split(total, n):
+    """Split an amount into n parts of different size."""
+    w = [R.uniform(0.6, 1.6) for _ in range(n)]
+    parts = [int(total * x / sum(w)) for x in w]
+    parts[-1] += total - sum(parts)
+    return parts
+
+def cc(bk, k=1):
+    return R.sample(KOSTL[bk], k)
+
+def two_lines(bk, dbt, cdt, amt, txt, kst=None):
+    kst = kst or cc(bk)[0]
+    return [("S", dbt, amt, kst if dbt[0] in PL else "", txt), ("H", cdt, amt, kst if cdt[0] in PL else "", txt)]
+
+a10_no = defaultdict(int)
+def a10(prefix, verdict, detail, xs, roles):
+    a10_no[prefix] += 1
+    c = f"A10_{prefix}{a10_no[prefix]:02d}"
+    for x, role in zip(xs, roles):
+        x["tags"].append(A10)
+        key(A10, c, verdict, detail, doc=x, bukrs=x["BUKRS"], role=role)
+    return c
+PAIR = ["ORIGINAL", "DUPLICATE"]
+
+# --- transactions of the existing manual journals: until version 1.4 every one was FB50
+a02_docs = {id(k["doc"]) for k in KEY if k["TEST"] == "A02_POST_CLOSE_JOURNALS" and k["doc"]}
+for d0 in docs:
+    if d0["kind"] == "je" and d0["TCODE"] == "FB50" and id(d0) not in a02_docs and A10 not in d0["tags"]:
+        d0["TCODE"] = R.choices(["FB50", "F-02", "FB01", "FBV0", "FBR2", ""], [78, 8, 4, 4, 2, 4])[0]
+        if d0["TCODE"] == "":                          # uploaded through the accounting interface (BAPI)
+            d0["AWTYP"] = "BKPFF"
+            if d0["BUKRS"] == "1000" and R.random() < 0.5:
+                d0["USNAM"] = "RPA_FI01"
+
+# --- journals entered after the extraction date in version 1.4: moved before it, still after the December close
+for d0 in docs:
+    if d0["kind"] == "je" and d0["CPUDT"] >= EXTRACT_DATE:
+        old = d0["CPUDT"]
+        d0["CPUDT"] = rand_workday(CLOSE[12] + ONE, EXTRACT_DATE - ONE)
+        for k in KEY:
+            if k["doc"] is d0:
+                k["DETAIL"] = k["DETAIL"].replace(f"entered on {old}", f"entered on {d0['CPUDT']}")
+
+# --- normal business around the planted cases
+def accrual_reversal(o, m):
+    """Reversal of an accrual entered with FBS1: program F.81 on the first day of the next month."""
+    if m == 12:                                        # reversed in January 2026, outside this extract
+        fbs1_2026[o["BUKRS"]] += 1
+        o["STBLG_2026"] = f"{100000000 + fbs1_2026[o['BUKRS']]:010d}"
+        return None
+    day = o["STODT"]
+    rv = gl(o["BUKRS"], [("H" if x["SHKZG"] == "S" else "S", x["HKONT"], x["amt"], x["KOSTL"], x["SGTXT"]) for x in o["lines"]],
+            day, open_day(max(day, o["CPUDT"]) + ONE), tm(8, 10), o["USNAM"], tcode="F.81", text="Accrual reversal")
+    o["STBLG_id"] = rv["id"]; rv["STBLG_id"] = o["id"]
+    return rv
+fbs1_2026 = defaultdict(int)
+def first_next(m):
+    return D(2025, m + 1, 1) if m < 12 else D(2026, 1, 1)
+for m in range(1, 13):
+    for bk, n in (("1000", 2), ("2000", 1), ("3000", 1)):
+        for dbt, txt in R.sample([("410000", "Services not yet invoiced"), ("415000", "Freight not yet invoiced"),
+                                  ("420000", "Energy not yet invoiced"), ("470000", "Repairs not yet invoiced")], n):
+            b, e = month_end(m)
+            o = gl(bk, two_lines(bk, dbt, "196000", a10_amount(bk), txt), b, e, office_time(), R.choice(USERS[bk]["gl"]),
+                   tcode="FBS1", text=f"{txt.split()[0]} accrual {m:02d}/2025", stodt=first_next(m))
+            accrual_reversal(o, m)
+CARD = [("481000", "Office supplies"), ("480000", "Small tools"), ("450000", "Software licence"), ("470000", "Spare parts")]
+def card_lines(bk, dbt, net, txt, kst):
+    code, rate = TAX[bk]
+    tax = int(round(net * rate))
+    return [("S", dbt, net, kst, txt, code), ("S", "154000", tax, "", "", code, "X"), ("H", "113100", net + tax, "", "Company card")]
+for _ in range(40):                                    # company card statements: SAP adds the tax line
+    bk = R.choices(list(CUR), [SHARE[b] for b in CUR])[0]
+    day = R.choice(workdays(2025, R.randint(1, 12)))
+    dbt, txt = R.choice(CARD)
+    gl(bk, card_lines(bk, dbt, lognormal_amount(240 * FX[bk], 0.7, 25 * FX[bk], 1500 * FX[bk]), txt + ", company card", cc(bk)[0]), day, day,
+       office_time(), R.choice(USERS[bk]["gl"]), tcode=R.choice(["FB50", "FB50", "F-02"]), text="Company card")
+for _ in range(12):                                    # post with clearing: one typed line, one line from SAP
+    bk = R.choices(list(CUR), [SHARE[b] for b in CUR])[0]
+    b, e = month_end(R.randint(1, 12))
+    a, txt = a10_amount(bk, 900, 0.8, 40, 6000), "Accrual difference to cost"
+    gl(bk, [("S", "196000", a, "", txt, "", "X"), ("H", "480000", a, cc(bk)[0], txt)], b, e, office_time(),
+       R.choice(USERS[bk]["gl"]), tcode="F-04", text="Accrual clearing")
+
+# --- 26 real cases. Both postings carry the same posting date
+def twice(bk, m, make, text1, text2, u1, u2, gap, detail, t1="FB50", t2="FB50", days=None, awtyp=None, **kw):
+    """gap: minutes between the two entries on one day, or None for a later day."""
+    b, e = month_end(m, 2 if gap is None else days)
+    s = R.randint(8 * 3600, 16 * 3600)
+    first = make()
+    second = kw.get("second", lambda x: list(x))(first)
+    o = gl(bk, first, b, e, hm(s), u1, t1, text1, awtyp=awtyp)
+    if gap is None:
+        e2 = later(e, m)
+        s2 = R.randint(8 * 3600, 17 * 3600) if e2 > e else s + R.randint(3600, 7000)
+    else:
+        e2, s2 = e, s + gap * 60 + R.randint(0, 59)
+    c = gl(bk, second, b, e2, hm(s2), u2, t2, text2, awtyp=awtyp)
+    a10("", "REAL", detail, [o, c], PAIR)
+    return o, c
+
+F, C, KZ, DT = "FMUELLER", "CSCHULZ", "KZIELINSKI", "DTAYLOR"
+AUDIT = 18640_00
+# two users, same entry (5)
+K1 = cc("1000", 5)
+for i, (m, dbt, cdt, amt, t1, t2, ln, u1, u2, why) in enumerate([
+    (12, "440000", "196000", AUDIT, "Audit fee 2025", "Accrual audit 2025", "Audit fee 2025", F, C, "the audit fee for 2025"),
+    (3, "450000", "196000", None, "IT support Q1", "Accrual IT support 03/25", "IT support first quarter", C, F, "the IT support of the first quarter"),
+    (5, "415000", "196000", None, "Freight May", "Freight accrual 05/2025", "Freight May, invoice missing", F, C, "the freight of May"),
+    (8, "480000", "470000", None, "Reclass repairs", "Reclass 470000 to 480000", "Wrong account in July", C, F, "the same correction of an account"),
+    (10, "500000", "176000", None, "Overtime October", "Overtime 10/2025", "Overtime October", F, C, "the overtime of October")]):
+    amt = amt or a10_amount("1000")
+    twice("1000", m, lambda: two_lines("1000", dbt, cdt, amt, ln, K1[i]), t1, t2, u1, u2, None,
+          f"Two users: {u1} and {u2} each posted {why}. Same lines, same posting date, two document numbers")
+# same user, entered again minutes later (4)
+for bk, m, dbt, cdt, txt, u, t, gap in (("1000", 2, "420000", "196000", "Energy February", F, "FB50", 6),
+                                        ("1000", 7, "410000", "196000", "Cleaning services July", C, "F-02", 14),
+                                        ("2000", 4, "470000", "196000", "Repairs April", KZ, "FB01", 9),
+                                        ("3000", 11, "430000", "196000", "Forklift lease November", DT, "FB50", 23)):
+    amt, k = a10_amount(bk), cc(bk)[0]
+    twice(bk, m, lambda: two_lines(bk, dbt, cdt, amt, txt, k), txt, txt, u, u, gap,
+          f"Same user again: {u} entered the journal a second time about {gap} minutes later", t, t)
+# lines typed in another order (3)
+for bk, m, dbt, cdt, txt, n, u1, u2 in (("1000", 6, "440000", "196000", "Legal advice June", 3, C, F),
+                                        ("2000", 9, "415000", "196000", "Freight September", 3, KZ, KZ),
+                                        ("1000", 1, "450000", "410000", "Reclass IT services", 2, F, C)):
+    tot = a10_amount(bk, 9000)
+    ks, ps = cc(bk, n), split(tot, n)
+    ck = cc(bk)[0] if cdt[0] in PL else ""
+    twice(bk, m, lambda: [("S", dbt, p, k, txt) for p, k in zip(ps, ks)] + [("H", cdt, tot, ck, txt)], txt, {"Legal advice June": "Lawyer accrual 06/2025", "Reclass IT services": "IT cost to 450000"}.get(txt, txt),
+          u1, u2, None, "Lines in another order: the second entry holds the same lines, typed in reverse order",
+          second=lambda x: list(reversed(x)))
+# several lines and cost centres (3)
+for bk, m, dbt, cdt, txt, n, u1, u2 in (("1000", 4, "430000", "196000", "Rent April by department", 6, F, C),
+                                        ("2000", 8, "420000", "196000", "Energy August by dept", 5, KZ, KZ),
+                                        ("3000", 6, "450000", "480000", "IT cost by department", 7, DT, DT)):
+    tot = a10_amount(bk, 16000, 0.5, 6000)
+    ks, ps = cc(bk, n), split(tot, n)
+    ck = cc(bk)[0] if cdt[0] in PL else ""
+    twice(bk, m, lambda: [("S", dbt, p, k, txt) for p, k in zip(ps, ks)] + [("H", cdt, tot, ck, txt)], txt, txt, u1, u2, None,
+          f"Several lines: the cost is spread over {n} cost centres, and the whole journal was posted twice")
+# journal with an automatic tax line (2)
+for m, dbt, txt, u1, u2, net in ((5, "481000", "Office chairs", C, F, 1284_00), (10, "450000", "Software licence", F, F, 749_90)):
+    k = cc("1000")[0]
+    twice("1000", m, lambda: card_lines("1000", dbt, net, txt + ", company card", k), "Company card", "Company card", u1, u2,
+          None if u1 != u2 else 11, "Automatic tax line: the purchase from the company card statement was entered twice. SAP added the "
+          "tax line (XAUTO) both times")
+# parked journal posted, and typed again (2)
+for m, dbt, txt in ((3, "410000", "Security services March"), (9, "440000", "Tax advice September")):
+    amt, k = a10_amount("1000"), cc("1000")[0]
+    twice("1000", m, lambda: two_lines("1000", dbt, "196000", amt, txt, k), txt, txt, C, F, None,
+          "Parked and typed: CSCHULZ posted the parked journal (FBV0), and FMUELLER typed the same journal by hand (FB50)", "FBV0", "FB50")
+# copied with post with reference (2)
+for bk, m, dbt, txt, u in (("2000", 6, "410000", "Waste disposal June", KZ), ("3000", 3, "415000", "Freight March", DT)):
+    amt, k = a10_amount(bk), cc(bk)[0]
+    twice(bk, m, lambda: two_lines(bk, dbt, "196000", amt, txt, k), txt, txt, u, u, 38,
+          f"Post with reference: {u} copied the journal of the same day (FBR2) and changed nothing", "FB50", "FBR2")
+# upload without a transaction code (2)
+for bk, m, dbt, txt, u, gap, n, why in (("1000", 11, "480000", "Marketing November", "RPA_FI01", 47, 4, "the robot RPA_FI01 loaded the same file again after a restart"),
+                                        ("2000", 2, "470000", "Repairs February", KZ, 5, 3, "KZIELINSKI loaded the same Excel file twice")):
+    tot = a10_amount(bk, 9000)
+    ks, ps = cc(bk, n), split(tot, n)
+    twice(bk, m, lambda: [("S", dbt, p, k, txt) for p, k in zip(ps, ks)] + [("H", "196000", tot, "", txt)], txt, txt, u, u, gap,
+          f"Upload: {why}. The transaction code is blank, the reference procedure is BKPFF", "", "", awtyp="BKPFF")
+# accrual in FBS1 and again in FB50 (1)
+amt, k = a10_amount("1000"), cc("1000")[0]
+b, e = month_end(9, 2)
+o = gl("1000", two_lines("1000", "420000", "196000", amt, "Energy September", k), b, e, office_time(), F, "FBS1",
+       "Energy September", stodt=first_next(9))
+rv = accrual_reversal(o, 9)
+c = gl("1000", two_lines("1000", "420000", "196000", amt, "Energy September", k), b, later(e, 9), office_time(), C, "FB50", "Energy accrual 09/2025")
+if (c["CPUDT"], c["CPUTM"]) < (o["CPUDT"], o["CPUTM"]):
+    c["CPUTM"], o["CPUTM"] = o["CPUTM"], c["CPUTM"]
+a10("", "REAL", "Accrual entered twice: once with FBS1 and once with FB50. Program F.81 reversed the FBS1 journal, with "
+    "the first day of the next month as posting date. Nobody reversed the FB50 journal, so the cost stays too high", [o, c, rv], PAIR + ["ACCRUAL_REVERSAL"])
+# already corrected by hand (2)
+for bk, m, dbt, txt, u in (("1000", 7, "480000", "Fair costs July", F), ("3000", 5, "470000", "Repairs May", DT)):
+    amt, k = a10_amount(bk), cc(bk)[0]
+    lines = two_lines(bk, dbt, "196000", amt, txt, k)
+    o, c = twice(bk, m, lambda: lines, txt, txt, u, u, 17,
+                 "Corrected by hand: the duplicate was taken out in the next month with an opposite journal (FB50), without a link in SAP")
+    b2, e2 = month_end(m + 1)
+    x = gl(bk, [("H" if s == "S" else "S", a, v, kk, t) for s, a, v, kk, t in lines], b2, e2, office_time(), u, "FB50", "Correction " + txt.split()[-1])
+    x["tags"].append(A10)
+    key(A10, f"A10_{a10_no['']:02d}", "REAL", "Opposite journal that takes the duplicate out", doc=x, bukrs=bk, role="CORRECTION")
+
+# --- harmless repeats that the rules must leave out (NOISE)
+def some_pair():
+    bk = R.choices(list(CUR), [SHARE[b] for b in CUR])[0]
+    dbt, cdt, txt = R.choice([("410000", "196000", "Services"), ("470000", "196000", "Repairs"), ("450000", "196000", "IT services"),
+                              ("415000", "196000", "Freight"), ("480000", "196000", "Other cost")])
+    return bk, dbt, cdt, txt, R.choice(USERS[bk]["gl"]), R.randint(1, 12)
+for i in range(15):                                    # reversed and entered again
+    bk, dbt, cdt, txt, u, m = some_pair()
+    b, e = month_end(m)
+    ks, amt, s = cc(bk, 2), a10_amount(bk), R.randint(8 * 3600, 15 * 3600)
+    txt = f"{txt} {b:%m/%Y}"
+    o = gl(bk, two_lines(bk, dbt, cdt, amt, txt, ks[0]), b, e, hm(s), u, "FB50", txt)
+    rv = reverse(o, e)
+    rv["BUDAT"], rv["CPUTM"] = b, hm(s + R.randint(300, 1500))
+    o.pop("clear_with"); rv.pop("clear_with")
+    n = gl(bk, two_lines(bk, dbt, cdt, amt, txt, ks[0] if i < 10 else ks[1]), b, e, hm(s + R.randint(1600, 4000)), u, "FB50", txt)
+    a10("N", "NOISE", "Reversed with FB08 and entered again" + (" with the same lines" if i < 10 else " with the right cost centre") +
+        "; only one journal is left", [o, rv, n], ["REVERSED", "REVERSAL", "NEW_ENTRY"])
+for _ in range(10):                                    # another cost centre
+    bk, dbt, cdt, txt, u, m = some_pair()
+    b, e = month_end(m)
+    ks, amt, s = cc(bk, 2), a10_amount(bk), R.randint(8 * 3600, 15 * 3600)
+    xs = [gl(bk, two_lines(bk, dbt, cdt, amt, f"{txt}, half of the cost", k), b, e, hm(s + j * R.randint(130, 600)), u, "FB50", f"{txt} {b:%m/%Y}")
+          for j, k in enumerate(ks)]
+    a10("N", "NOISE", "The cost is shared by two departments: same accounts and amount, but another cost centre", xs, ["ENTRY_1", "ENTRY_2"])
+SITES = [("Cost hall 1", "Cost hall 2"), ("Cost north", "Cost south"), ("Project A", "Project B"), ("Line 1", "Line 2")]
+for i in range(10):                                    # same accounts and amounts, but the amounts swapped
+    bk, _, _, _, u, m = some_pair()
+    b, e = month_end(m)
+    k, s = cc(bk)[0], R.randint(8 * 3600, 15 * 3600)
+    p, q = a10_amount(bk, 4000), a10_amount(bk, 2000)
+    q += 1000 if p == q else 0
+    d1, d2 = R.sample(["410000", "415000", "450000", "470000", "480000"], 2)
+    xs = [gl(bk, [("S", d1, a1, k, t), ("S", d2, a2, k, t), ("H", "196000", p + q, "", t)], b, e, hm(s + j * R.randint(180, 900)), u, "FB50", t)
+          for j, (a1, a2, t) in enumerate(((p, q, SITES[i % 4][0]), (q, p, SITES[i % 4][1])))]
+    a10("N", "NOISE", "Same accounts, same amounts and same total, but the amounts belong to the other account", xs, ["ENTRY_1", "ENTRY_2"])
+for i in range(12):                                    # the same journal every month
+    bk = ["1000"] * 7 + ["2000"] * 3 + ["3000"] * 2
+    bk = bk[i]
+    dbt, txt = [("430000", "Rent warehouse"), ("450000", "IT flat rate"), ("410000", "Cleaning flat rate"), ("420000", "Energy flat rate")][i % 4]
+    amt, k, u = a10_amount(bk, 3500), cc(bk)[0], USERS[bk]["gl"][i % len(USERS[bk]["gl"])]
+    xs = []
+    for m in range(1, 13):
+        b, e = month_end(m, 3)
+        xs.append(gl(bk, two_lines(bk, dbt, "196000", amt, txt, k), b, e, office_time(), u, "FB50", f"{txt} {m:02d}/2025"))
+    a10("N", "NOISE", "Monthly series: the same journal once in each month", xs, [f"MONTH_{m:02d}" for m in range(1, 13)])
+for i in range(3):                                     # every line created by SAP
+    bk = ["1000", "2000", "3000"][i]
+    b, e = month_end([3, 6, 9][i])
+    amt, s, u = a10_amount(bk), R.randint(8 * 3600, 15 * 3600), USERS[bk]["gl"][0]
+    xs = [gl(bk, [("S", "196000", amt, "", "Accrual cleared", "", "X"), ("H", "196000", amt, "", "Accrual cleared", "", "X")], b, e,
+             hm(s + j * R.randint(100, 400)), u, "F-04", "Accrual clearing") for j in range(2)]
+    a10("N", "NOISE", "Clearing with F-04 where SAP created every line (XAUTO on all lines): not a manual journal", xs, ["ENTRY_1", "ENTRY_2"])
+meal = {}
+for m in range(1, 13):                                 # payroll postings: blank transaction code, but from another SAP module
+    b = workdays(2025, m)[-3]
+    heads = [R.randint(118, 124), R.randint(88, 94)]
+    if m in (4, 8, 11):
+        heads[1] = heads[0]
+    k = KOSTL["1000"][0]
+    xs = [gl("1000", two_lines("1000", "500000", "176000", h * 45_00, f"Meal allowance payroll area {j + 1}", k), b, b, hm(20 * 3600 + 7 + j * R.randint(20, 90)),
+             BATCH, "", "Payroll meal allowance", awtyp="HRPAY") for j, h in enumerate(heads)]
+    if m in (4, 8, 11):
+        a10("N", "NOISE", "Payroll posting of two payroll areas with the same number of people. The transaction code is blank, but the "
+            "reference procedure HRPAY shows that payroll made it: not a manual journal", xs, ["ENTRY_1", "ENTRY_2"])
+
+# --- the same journal on another day of the same period: counted by the test, not flagged
+for bk, m, dbt, txt, u1, u2 in (("1000", 2, "440000", "Notary fee", F, C), ("1000", 6, "480000", "Trade fair stand", C, F),
+                                ("2000", 10, "415000", "Freight October", KZ, KZ), ("3000", 4, "470000", "Repair of gate", DT, DT)):
+    wd = workdays(2025, m)
+    d1, d2 = wd[R.randint(3, 7)], wd[R.randint(11, 16)]
+    amt, k = a10_amount(bk), cc(bk)[0]
+    xs = [gl(bk, two_lines(bk, dbt, "196000", amt, txt, k), d, d, office_time(), u, "FB50", txt) for d, u in ((d1, u1), (d2, u2))]
+    a10("P", "OTHER_DATE", "Posted twice in one period with different posting dates: outside the rule, only counted", xs, ["ENTRY_1", "ENTRY_2"])
+
+# --- 10 honest pairs that the test is right to flag and a reviewer clears (LOOK_ALIKE)
+LAJ = [("1000", 9, "420000", "Water {}", ("08/2025", "09/2025"), "Two months on one day", "the entry for August was missing and was posted together with September. Clear it: the texts name two months, one meter reading each"),
+       ("2000", 5, "430000", "Copier rent {}", ("04/2025", "05/2025"), "Two months on one day", "April was missing and was posted together with May. Clear it: the texts name two months, one contract"),
+       ("3000", 12, "410000", "Security {}", ("11/2025", "12/2025"), "Two months on one day", "November was missing and was posted together with December. Clear it: the texts name two months"),
+       ("1000", 4, "440000", "Tax project part {} of 2", ("1", "2"), "Two equal parts", "the fee was agreed in two equal parts, both due in this month. Clear it: the contract names two parts"),
+       ("1000", 11, "450000", "Software rollout {} of 2", ("1", "2"), "Two equal parts", "the project was accrued in two equal parts. Clear it: the project plan names two parts"),
+       ("1000", 3, "470000", "Repair press line {}", ("1", "2"), "Two machines", "the same fixed price repair on two press lines of one department. Clear it: two work reports"),
+       ("2000", 7, "470000", "Service robot {}", ("A", "B"), "Two machines", "the same fixed price service for two welding robots. Clear it: two service reports"),
+       ("1000", 8, "470000", "Inspection crane {}", ("3", "4"), "Two machines", "the same fixed price inspection of two cranes. Clear it: two inspection reports"),
+       ("1000", 10, "480000", "Seminar group {}", ("1", "2"), "Two groups", "the same seminar at the same price for two groups of one department. Clear it: two lists of participants"),
+       ("3000", 2, "480000", "Training group {}", ("A", "B"), "Two groups", "the same training at the same price for two groups of one department. Clear it: two lists of participants")]
+for bk, m, dbt, txt, marks, family, why in LAJ:
+    b, e = month_end(m)
+    amt, k, s = a10_amount(bk, 2500, 0.6), cc(bk)[0], R.randint(8 * 3600, 16 * 3600)
+    u = R.choice(USERS[bk]["gl"])
+    xs = [gl(bk, two_lines(bk, dbt, "196000", amt, txt.format(z), k), b, e, hm(s + j * R.randint(150, 400)), u, "FB50", txt.format(z))
+          for j, z in enumerate(marks)]
+    a10("L", "LOOK_ALIKE", f"{family}: {why}", xs, ["ENTRY_1", "ENTRY_2"])
+
+# --- journals with several debits and several credits (version 1.5): month end accruals for several contracts, payroll with its
+# deductions, reclasses between departments. Only the lines change: header, total amount and number of documents stay.
+# Own random stream, so nothing above moves. How often such journals occur is invented.
+R = random.Random(SEED + 700)
+ITEMS = {"410000": ["Cleaning", "Security", "Waste disposal", "Temporary staff", "Canteen"], "415000": ["Inbound freight", "Outbound freight", "Customs", "Courier"],
+         "420000": ["Electricity", "Gas", "Water", "District heating"], "430000": ["Office", "Warehouse", "Copiers", "Forklifts"],
+         "440000": ["Audit", "Tax advice", "Legal advice", "Valuation"], "450000": ["Licences", "Hosting", "Support", "Network", "Telephone"],
+         "470000": ["Press line", "Conveyor", "Cranes", "Forklifts", "Doors and gates"], "480000": ["Insurance", "Training", "Marketing", "Postage"],
+         "500000": ["Net pay", "Wage tax", "Social security", "Pension"]}
+
+def compound(bk, dbt, cdt, total, n_items, n_cc, items=None):
+    """Lines of one journal: n_items credits, each with its cost spread over up to n_cc cost centres. Debits first, as people type them."""
+    if dbt[0] in PL and cdt[0] in PL:                  # reclass: from n_items cost centres to n_cc others
+        ks = cc(bk, n_items + n_cc)
+        return ([("S", dbt, a, k, "Reclass from " + cdt) for a, k in zip(split(total, n_cc), ks[n_items:])]
+                + [("H", cdt, a, k, "Reclass to " + dbt) for a, k in zip(split(total, n_items), ks)])
+    if dbt[0] not in PL:                               # release of accruals: the sides change places
+        return [("S" if x[0] == "H" else "H",) + x[1:] for x in reversed(compound(bk, cdt, dbt, total, n_items, n_cc, items))]
+    names = items or R.sample(ITEMS[dbt], min(n_items, len(ITEMS[dbt])))
+    if dbt == "500000":                                # payroll: wages by department against net pay, tax and social security
+        weights = [0.62, 0.16, 0.18, 0.04][:len(names)]
+        parts = [int(total * w / sum(weights)) for w in weights]
+        parts[0] += total - sum(parts)
+        return ([("S", dbt, a, k, "Wages") for a, k in zip(split(total, n_cc), cc(bk, n_cc))]
+                + [("H", cdt, a, "", t) for a, t in zip(parts, ITEMS["500000"])])
+    debits, credits = [], []
+    for name, part in zip(names, split(total, len(names))):
+        ks = sorted(cc(bk, R.randint(1, n_cc) if items is None else n_cc))
+        debits += [("S", dbt, a, k, name) for a, k in zip(split(part, len(ks)), ks)]
+        credits.append(("H", cdt, part, "", name))
+    return debits + credits
+
+def set_lines(d0, lines):
+    total = sum(x["amt"] for x in d0["lines"] if x["SHKZG"] == "S")
+    d0["lines"] = [dict(BSCHL="40" if side == "S" else "50", KOART="S", SHKZG=side, amt=amt, HKONT=acc, KOSTL=kst, SGTXT=txt, MWSKZ="", XAUTO="")
+                   for side, acc, amt, kst, txt in lines]
+    assert total == sum(a for sd, _, a, _, _ in lines if sd == "S") == sum(a for sd, _, a, _, _ in lines if sd == "H")
+    assert all(a > 0 for _, _, a, _, _ in lines)
+
+def mirror(lines):
+    return [("H" if x[0] == "S" else "S",) + x[1:] for x in lines]
+
+def shape(d0):
+    """Debit account, credit account and total of a journal made above."""
+    side = lambda sd: [x for x in d0["lines"] if x["SHKZG"] == sd]
+    return d0["BUKRS"], side("S")[0]["HKONT"], side("H")[0]["HKONT"], sum(x["amt"] for x in side("S"))
+
+by_id = {d0["id"]: d0 for d0 in docs}
+for d0 in docs:                                        # the normal journals: a bit less than half of those that are large enough
+    if d0["kind"] != "je" or d0["tags"] or id(d0) in a02_docs or d0["TCODE"] in ("PRRW", "F-04", "F.81", "FB08") or len({x["HKONT"] for x in d0["lines"]}) > 2:
+        continue
+    if d0.get("AWTYP") == "HRPAY" or shape(d0)[3] < 1500 * 100 * FX[d0["BUKRS"]] or R.random() > 0.45:
+        continue
+    bk, dbt, cdt, total = shape(d0)
+    big = total > 8000 * 100 * FX[bk]
+    if "500000" in (dbt, cdt):
+        n_items, n_cc = R.randint(3, 4), R.randint(4, 10) if big else R.randint(2, 5)
+    elif dbt[0] in PL and cdt[0] in PL:
+        n_items, n_cc = (R.randint(2, 5), R.randint(2, 5)) if big else (R.randint(2, 3), R.randint(1, 3))
+    else:
+        n_items, n_cc = (R.randint(2, 5), R.choice([2, 3, 4, 8])) if big else (R.randint(2, 3), R.randint(1, 3))
+    lines = compound(bk, dbt, cdt, total, n_items, n_cc)
+    set_lines(d0, lines)
+    if d0["TCODE"] == "FBS1" and d0.get("STBLG_id"):
+        set_lines(by_id[d0["STBLG_id"]], mirror(lines))
+
+def case_docs(c):
+    return [k for k in KEY if k["TEST"] == A10 and k["CASE"] == "A10_" + c]
+
+def reshape(c, n_items, n_cc, items=None, order=None, detail=None):
+    """Gives both journals of a planted case the same new lines; order changes only the order of typing in the second one."""
+    ks = case_docs(c)
+    first = compound(*shape(ks[0]["doc"]), n_items, n_cc, items)
+    for i, k in enumerate(ks):
+        lines = mirror(first) if k["ROLE"] in ("REVERSAL", "CORRECTION", "ACCRUAL_REVERSAL") else first
+        set_lines(k["doc"], order(lines) if order and i == 1 else lines)
+        if detail:
+            k["DETAIL"] = detail.format(d=sum(x[0] == "S" for x in first), c=sum(x[0] == "H" for x in first))
+    return first
+
+def shuffled(lines):
+    lines = list(lines)
+    R.shuffle(lines)
+    return lines
+
+MANY = "Several debits and credits: a journal with {d} debit lines and {c} credit lines, and the whole journal was posted twice"
+reshape("04", 3, 4)                                    # two users: the same correction of accounts
+reshape("05", 4, 6)                                    # two users: overtime with its deductions
+reshape("11", 2, 2, ["Inbound freight", "Customs"], lambda x: list(reversed(x)))
+reshape("12", 3, 4, None, shuffled, "Lines in another order: the second entry holds the same lines, typed in a different order")
+reshape("13", 3, 3, ["Office", "Warehouse", "Copiers"], None, MANY)
+reshape("14", 2, 5, ["Electricity", "Gas"], None, MANY)
+reshape("15", 4, 5, None, None, MANY)
+reshape("18", 2, 3, ["Security", "Cleaning"])
+reshape("22", 4, 3, ["Insurance", "Training", "Marketing", "Postage"])
+reshape("23", 5, 4, ITEMS["470000"])
+reshape("25", 2, 2, ["Marketing", "Postage"])          # with its opposite journal
+reshape("P01", 2, 2, ["Legal advice", "Valuation"])
+reshape("L02", 2, 2, ["Copiers", "Office"])
+reshape("L03", 2, 2, ["Security", "Cleaning"])
+noise = lambda start: sorted({k["CASE"][4:] for k in KEY if k["TEST"] == A10 and k["VERDICT"] == "NOISE" and k["DETAIL"].startswith(start)})
+for c in noise("Reversed with FB08 and entered again with the same lines")[:4]:
+    reshape(c, 2, 3)
+for c in noise("Monthly series")[:4]:
+    reshape(c, 2, 2)
+for c in noise("The cost is shared")[:4]:              # one credit line with another cost centre is enough: not a duplicate
+    one, two = case_docs(c)
+    bk, dbt, _, total = shape(one["doc"])
+    lines = compound(bk, dbt, "480000" if dbt != "480000" else "410000", total, 3, 3)
+    used = {x[3] for x in lines}
+    last = lines[-1]
+    other = lines[:-1] + [last[:3] + (R.choice([k for k in KOSTL[bk] if k not in used]),) + last[4:]]
+    for k, xs in ((one, lines), (two, other)):
+        set_lines(k["doc"], xs)
+        k["DETAIL"] = "Several debits and credits: only the cost centre of one credit line is different"
+for c in noise("Same accounts, same amounts")[:4]:     # the amounts of two credit lines swapped: not a duplicate
+    one, two = case_docs(c)
+    bk, dbt, _, total = shape(one["doc"])
+    lines = compound(bk, dbt, "480000" if dbt != "480000" else "410000", total, 3, 3)
+    x, y = lines[-2], lines[-1]
+    for k, xs in ((one, lines), (two, lines[:-2] + [x[:2] + (y[2],) + x[3:], y[:2] + (x[2],) + y[3:]])):
+        set_lines(k["doc"], xs)
+        k["DETAIL"] = "Several debits and credits: same accounts, cost centres and total, but the amounts of two credit lines are swapped"
+R = R_main
+
 # ================================================================ periods, numbering
 for d0 in docs:
     if d0["MONAT"] is None:
@@ -1534,6 +1984,8 @@ for d0 in docs:
         d0["STBLG"] = docs[d0["STBLG_id"]]["BELNR"]; d0["STJAH"] = "2025"
     else:
         d0["STBLG"] = ""; d0["STJAH"] = ""
+    if d0.get("STBLG_2026"):                           # accrual reversed in January 2026, outside this extract
+        d0["STBLG"], d0["STJAH"] = d0["STBLG_2026"], "2026"
     aug = ("", "")
     if d0.get("clear_with") is not None:
         c = docs[d0["clear_with"]]
@@ -1647,8 +2099,27 @@ write("CDHDR", CDHDR, ["OBJECTCLAS", "OBJECTID", "CHANGENR", "USERNAME", "UDATE"
 write("CDPOS", CDPOS, ["OBJECTCLAS", "OBJECTID", "CHANGENR", "TABNAME", "TABKEY", "FNAME", "CHNGIND", "VALUE_OLD", "VALUE_NEW"])
 
 docs_sorted = sorted(docs, key=lambda x: (x["BUKRS"], x["BELNR"]))
+# Two transactions of the company itself, so that the test has something to review: they are not on the standard list.
+# ZFI_ACCRUAL is a screen that people use from July 2025, ZFI_ALLOC a program that the batch user starts. Only TCODE changes.
+for d0 in docs_sorted:
+    if (d0["kind"] == "je" and d0["TCODE"] == "FB50" and d0["BUKRS"] == "1000" and d0["CPUDT"] >= dt.date(2025, 7, 1)
+            and d0.get("BKTXT", "").startswith("Accrual services") and not d0["tags"] and id(d0) not in a02_docs):
+        d0["TCODE"] = "ZFI_ACCRUAL"
+    elif d0["TCODE"] == "FBD5" and d0["BUKRS"] == "2000":
+        d0["TCODE"] = "ZFI_ALLOC"
+# AWTYP: which part of SAP made the document (version 1.5). AWKEY of a journal is its own key: number, company code, year
+AWTYP = {"MIRO": "RMRP", "MIGO": "MKPF", "AFAB": "AMDP", "PRRW": "TRAVL"}
+for d0 in docs_sorted:
+    d0["AWTYP"] = d0.get("AWTYP") or AWTYP.get(d0["TCODE"], "BKPF")
+    if d0["AWTYP"] in ("BKPF", "BKPFF"):
+        d0["AWKEY"] = f"{d0['BELNR']}{d0['BUKRS']}2025"
+# XAUTO: lines that SAP adds by itself (version 1.5). Journals set it line by line; here the lines of the other documents
+def xauto(d0, ln):
+    if d0["kind"] == "je":
+        return ln.get("XAUTO", "")
+    return "X" if d0["BLART"] in ("WE", "AF") or ln["HKONT"] in ("154000", "276000", "191100", "113109") else ""
 BKPF_COLS = ["BUKRS", "BELNR", "GJAHR", "BLART", "BLDAT", "BUDAT", "MONAT", "CPUDT", "CPUTM", "USNAM", "TCODE", "XBLNR",
-             "BKTXT", "WAERS", "STBLG", "STJAH", "AWKEY"]
+             "BKTXT", "WAERS", "STBLG", "STJAH", "AWKEY", "AWTYP", "STODT"]
 write("BKPF", [dict(d0, WAERS=CUR[d0["BUKRS"]]) for d0 in docs_sorted], BKPF_COLS)
 # Group currency EUR (second local currency DMBE2, as set up in a group that reports in EUR): the local amount
 # divided by a fixed monthly rate (units of local currency for 1 EUR; plausible 2025 levels, not official rates)
@@ -1657,8 +2128,8 @@ GROUP_RATE = {"EUR": [1.0] * 12,
               "GBP": [0.837, 0.832, 0.836, 0.857, 0.846, 0.849, 0.862, 0.866, 0.871, 0.870, 0.879, 0.875]}
 def group_amount(amt, bukrs, monat):
     return money(round(amt / GROUP_RATE[CUR[bukrs]][min(int(monat), 12) - 1]))
-BSEG_COLS = ["BUKRS", "BELNR", "GJAHR", "BUZEI", "BSCHL", "KOART", "SHKZG", "WRBTR", "DMBTR", "DMBE2", "MWSKZ", "HKONT", "LIFNR",
-             "UMSKZ", "ZFBDT", "ZTERM", "ZLSPR", "ZLSCH", "HBKID", "AUGDT", "AUGBL", "EBELN", "EBELP", "MENGE", "KOSTL", "SGTXT"]
+BSEG_COLS = ["BUKRS", "BELNR", "GJAHR", "BUZEI", "BSCHL", "KOART", "SHKZG", "WRBTR", "DMBTR", "DMBE2", "MWSKZ", "HKONT", "LIFNR", "KUNNR",
+             "UMSKZ", "ZFBDT", "ZTERM", "ZLSPR", "ZLSCH", "HBKID", "AUGDT", "AUGBL", "EBELN", "EBELP", "MENGE", "KOSTL", "SGTXT", "XAUTO"]
 bseg = []
 for d0 in docs_sorted:
     for i, ln in enumerate(d0["lines"], 1):
@@ -1668,12 +2139,19 @@ for d0 in docs_sorted:
                  HKONT=ln["HKONT"], LIFNR=ln.get("LIFNR", ""), UMSKZ=ln.get("UMSKZ", ""), ZFBDT=ln.get("ZFBDT", ""),
                  ZTERM=ln.get("ZTERM", ""), ZLSPR=ln.get("ZLSPR", ""), EBELN=ln.get("EBELN", ""), EBELP=ln.get("EBELP", ""),
                  KOSTL=ln.get("KOSTL", ""), SGTXT=ln.get("SGTXT", ""), ZLSCH=ln.get("ZLSCH", ""), HBKID=ln.get("HBKID", ""),
-                 MENGE=ln.get("MENGE", ""))
+                 MENGE=ln.get("MENGE", ""), XAUTO=xauto(d0, ln))
         if ln["KOART"] == "K":
             r["AUGBL"], r["AUGDT"] = d0["AUGBL"], d0["AUGDT"]
         if ln["KOART"] == "K" and d0["kind"] == "inv":
             r["ZLSPR"] = d0["ZLSPR"]; r["ZTERM"] = d0["ZTERM"]
         bseg.append(r)
+    if d0["BLART"] == "SA":                            # rounding difference in the group currency: SAP puts it on one line
+        mine = bseg[-len(d0["lines"]):]
+        cents = lambda r: int(r["DMBE2"].replace(".", ""))
+        gap = sum(cents(r) if r["SHKZG"] == "S" else -cents(r) for r in mine)
+        if gap:
+            top = max((r for r in mine if r["SHKZG"] == "H"), key=lambda r: (cents(r), r["HKONT"], r["KOSTL"]))
+            top["DMBE2"] = money(cents(top) + gap)
 write("BSEG", bseg, BSEG_COLS)
 
 # BSIK (open) and BSAK (cleared) vendor items, as an auditor would extract them on the extraction date
@@ -1762,7 +2240,7 @@ with open(os.path.join(AK, "answer_key.csv"), "w", newline="", encoding="utf-8")
         d0 = k["doc"]
         amt = ""
         if d0 is not None and d0["lines"]:
-            amt = money(d0["lines"][0]["amt"])
+            amt = money(sum(x["amt"] for x in d0["lines"] if x["SHKZG"] == "S") if k["TEST"] == A10 else d0["lines"][0]["amt"])
         w.writerow([k["TEST"], k["CASE"], k["VERDICT"], k["ROLE"], k["BUKRS"] or (d0["BUKRS"] if d0 else ""),
                     d0["BELNR"] if d0 else "", 2025 if d0 else "", k["LIFNR"], k["PERNR"], d0["XBLNR"] if d0 else "",
                     amt, CUR.get(k["BUKRS"] or (d0["BUKRS"] if d0 else ""), ""), k["DETAIL"]])

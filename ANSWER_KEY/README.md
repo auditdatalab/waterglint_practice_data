@@ -1,6 +1,6 @@
 # Answer key: what is hidden in the practice dataset
 
-Try the tests first. The full list of planted cases, by document number, is in answer_key.csv in this folder. Each row has TEST, CASE, VERDICT (REAL for a true finding; NOISE for a legitimate look alike that a good test clears on the data alone; LOOK_ALIKE for an honest invoice that a good test is right to flag and a reviewer clears with the documents, new in version 1.3), ROLE, BUKRS, BELNR, LIFNR, PERNR, XBLNR, AMOUNT and a plain English DETAIL.
+Try the tests first. The full list of planted cases, by document number, is in answer_key.csv in this folder. Each row has TEST, CASE, VERDICT (REAL for a true finding; NOISE for a legitimate look alike that a good test clears on the data alone; LOOK_ALIKE for an honest invoice or journal that a good test is right to flag and a reviewer clears with the documents; OTHER_DATE for journals repeated on another posting date, which the Lab 2 rule only counts), ROLE, BUKRS, BELNR, LIFNR, PERNR, XBLNR, AMOUNT and a plain English DETAIL.
 
 The dataset is rebuilt from a fixed random seed, so these numbers are the same on every machine. The script generator/check_all.py reproduces every count below.
 
@@ -17,6 +17,7 @@ The dataset is rebuilt from a fixed random seed, so these numbers are the same o
 | A07 Invoice dated before the purchase order | 35 invoices | none | 35 |
 | A08 Dormant vendor reactivated with a bank change | 3 vendors: no postings until autumn 2025, bank change, then a large invoice paid within days by manual payment | 3 seasonal vendors without a bank change; 25 bank changes on active vendors | 3 vendors with a first posting from September and a bank change |
 | A09 Vendor created and invoiced by the same user | 20 invoices, 3 vendors created in 2025 by AP clerk TNOWAK | none | 20 |
+| A10 Duplicate manual journals | 26 journals posted twice with the same posting date (EUR 248,203.80 booked more than once) | 53 harmless repeats: 15 reversed and entered again, 10 with another cost centre, 10 with the amounts swapped between two lines, 12 monthly series, 3 made completely by SAP, 3 payroll postings; plus 10 LOOK_ALIKE and 4 OTHER_DATE cases | 36 cases when complete lines are compared: 26 real and 10 look alikes |
 
 ## Version 1.3: Look alikes a reviewer clears
 
@@ -34,6 +35,38 @@ Real data is full of honest invoices that look like duplicates on every field a 
 | Same service at two sites | 6 | Same service at two sites on one day, unrelated numbers, same text | Different cost centres, each site confirms | Not flagged |
 
 The Lab 1 test (labs/01_duplicate_invoices/solution.py) flags 50 cases: the 32 real duplicates and 18 look alikes (4 instalments, 4 milestones, 4 reissued invoices, 6 with swapped digits). It counts pairs below EUR 500, but leaves them out. The last two kinds have different references on the same day; the test does not pair them, because on real data that rule finds far too many honest invoices.
+
+## Version 1.5: Duplicate manual journals
+
+The rule: two manual journals with different numbers, the same company code, currency and posting date, and the same complete set of lines (account, debit or credit, amount, cost centre, vendor or customer). A journal is manual when at least one line was not added by SAP (XAUTO) and its transaction lets the user type the fields, or the transaction is blank and AWTYP is BKPF or BKPFF.
+
+| Step | Result |
+|---|---|
+| Documents with a manual transaction or an uploaded journal | 4,568 |
+| Left out, because SAP added every line | 6 |
+| Left out, because the journal was reversed (accruals entered with FBS1 stay in) | 15 |
+| Manual journals tested | 4,547 |
+| **Cases with the same posting date** | **36**: 26 real, 10 look alikes |
+| More cases in the same period with another posting date (only counted) | 4 |
+
+| Real cases | Number |
+|---|---|
+| Two users, same entry | 5 |
+| Same user, entered again minutes later | 4 |
+| Lines typed in another order | 3 |
+| Several debits and several credits | 3 |
+| Journal with an automatic tax line | 2 |
+| Parked journal posted, and typed again | 2 |
+| Copied with post with reference | 2 |
+| Upload without a transaction code | 2 |
+| Accrual in FBS1 and again in FB50 | 1 |
+| Already corrected by hand | 2 |
+
+Booked more than once: EUR 151,490.40, PLN 259,807.80 and GBP 30,099.98, together EUR 248,203.80 in the group currency. Two cases (EUR 12,123.57) were already corrected with an opposite journal.
+
+Many journals have several debits and several credits: 11 of the 26 real cases, 2 look alikes and 16 harmless repeats among them. In 8 of the repeats only the credit side differs, by one cost centre or by two swapped amounts, so a test that compares only the debit side fails there.
+
+What happens when one rule is missing: 39 cases if XAUTO is ignored, 39 if AWTYP is ignored, 46 if reversed journals stay in, 50 if the cost centre is not compared. 35 if reversed FBS1 accruals are dropped, 34 if blank transaction codes are dropped, 34 if one automatic line takes a journal out, and 33 if the lines are compared in the order they were typed.
 
 ## Lab 1 in detail: Duplicate vendor invoices SAP did not catch
 
